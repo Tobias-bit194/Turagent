@@ -1,26 +1,286 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --foreground: #ffffff;
+  --gold: #f5c65b;
+  --accent: #f5c65b;
+  --surface: #080808;
+  --surface-raised: #0d0d0d;
+  --surface-detail: #0b0b0b;
+  --surface-highlight: #101010;
+  --input: #050505;
+  --line: #333333;
+  --line-soft: #242424;
+  --line-gold: #7a643d;
+  --muted: #aab0bd;
+  --secondary: #c8cbd5;
+  --hover: #24201a;
+  --selected: #4b3714;
+  --avatar: #2c261c;
+  --booking-error: #ff8a8a;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root[data-theme="light"] {
+  --background: #f6f2ea;
+  --foreground: #241c13;
+  --accent: #8b6016;
+  --surface: #fffdf9;
+  --surface-raised: #fffaf0;
+  --surface-detail: #fffdf9;
+  --surface-highlight: #f9f2e5;
+  --input: #fffefa;
+  --line: #d8cbb7;
+  --line-soft: #e6dac8;
+  --line-gold: #b38d4b;
+  --muted: #685f54;
+  --secondary: #4b453c;
+  --hover: #f2e4c9;
+  --selected: #edd9ad;
+  --avatar: #f4e6c7;
+  --booking-error: #b4232f;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  min-width: 1200px;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.gold-button {
+  background: linear-gradient(
+    135deg,
+    #ffe18a 0%,
+    #f5c65b 55%,
+    #e9a92e 100%
+  );
+  transition: filter 0.2s ease;
+}
+
+.gold-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.tour-detail-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.55) 38%, rgba(0, 0, 0, 0.04) 78%);
+}
+
+:root[data-theme="light"] .tour-detail-hero-shade {
+  background: linear-gradient(90deg, rgba(37, 27, 17, 0.7), rgba(37, 27, 17, 0.24) 38%, rgba(37, 27, 17, 0.02) 78%);
+}
+
+.theme-icon-sun,
+:root[data-theme="light"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-sun {
+  display: block;
+}
+
+select option {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+input[type="date"] {
+  color-scheme: inherit;
+}
+
+/* Image overlays and panels scoped to the special offers page. */
+.offers-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.35));
+}
+
+:root[data-theme="light"] .offers-hero-shade {
+  background: linear-gradient(90deg, rgba(10, 34, 38, 0.55), rgba(15, 43, 47, 0.2) 50%, rgba(15, 43, 47, 0.04));
+}
+
+.offers-hero-edge {
+  background: linear-gradient(to top, var(--background), transparent);
+}
+
+:root[data-theme="light"] .offers-hero-edge {
+  background: linear-gradient(to top, rgba(246, 242, 234, 0.58), transparent);
+}
+
+:root[data-theme="light"] .offers-hero-copy {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.offers-theme-panel {
+  background: rgba(8, 8, 8, 0.92);
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .offers-theme-panel {
+ background: #f5f1e8;
+backdrop-filter: none;color: #241c13;
+}
+
+.offers-promo-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.78) 55%, rgba(0, 0, 0, 0.12));
+}
+
+:root[data-theme="light"] .offers-promo-shade {
+  background: linear-gradient(90deg, rgba(255, 253, 249, 0.82), rgba(255, 253, 249, 0.42) 55%, rgba(255, 253, 249, 0.04));
+}
+
+::selection {
+  background: #f5c65b;
+  color: #000000;
+}
+
+/* Image treatment for the bookings page in both themes. */
+.bookings-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.48) 53%, rgba(0, 0, 0, 0.15));
+}
+
+:root[data-theme="light"] .bookings-hero-shade {
+  background: linear-gradient(90deg, rgba(34, 27, 19, 0.69), rgba(34, 27, 19, 0.26) 53%, rgba(34, 27, 19, 0.04));
+}
+
+.bookings-profile-shade {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86), transparent 75%);
+}
+
+.bookings-promo-shade,
+.bookings-help-shade {
+  background: linear-gradient(90deg, rgba(5, 5, 5, 0.95), rgba(5, 5, 5, 0.72) 58%, rgba(5, 5, 5, 0.13));
+}
+
+:root[data-theme="light"] .bookings-promo-shade,
+:root[data-theme="light"] .bookings-help-shade {
+  background: linear-gradient(90deg, rgba(255, 251, 243, 0.94), rgba(255, 251, 243, 0.68) 58%, rgba(255, 251, 243, 0.1));
+}
+
+/* Help page image treatment and FAQ transition. */
+.help-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.4) 46%, rgba(0, 0, 0, 0.08));
+}
+
+:root[data-theme="light"] .help-hero-shade {
+  background: linear-gradient(90deg, rgba(32, 26, 18, 0.68), rgba(32, 26, 18, 0.18) 46%, rgba(32, 26, 18, 0.02));
+}
+
+.help-consultation-shade {
+  background: linear-gradient(90deg, rgba(5, 5, 5, 0.93), rgba(5, 5, 5, 0.69) 52%, rgba(5, 5, 5, 0.06));
+}
+
+:root[data-theme="light"] .help-consultation-shade {
+  background: linear-gradient(90deg, rgba(255, 251, 243, 0.95), rgba(255, 251, 243, 0.69) 52%, rgba(255, 251, 243, 0.04));
+}
+
+.help-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease;
+}
+
+.help-answer[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-answer { transition: none; }
+}
+
+/* Image treatment scoped to the favorites page. */
+.favorites-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.45) 48%, rgba(0, 0, 0, 0.05));
+}
+
+:root[data-theme="light"] .favorites-hero-shade {
+  background: linear-gradient(90deg, rgba(32, 26, 18, 0.72), rgba(32, 26, 18, 0.28) 48%, rgba(32, 26, 18, 0.03));
+}
+
+.favorites-hero-edge {
+  background: linear-gradient(to top, var(--background), transparent);
+}
+
+.favorites-promo-shade {
+  background: linear-gradient(90deg, rgba(5, 5, 5, 0.95), rgba(5, 5, 5, 0.7) 60%, rgba(5, 5, 5, 0.18));
+}
+
+:root[data-theme="light"] .favorites-promo-shade {
+  background: linear-gradient(90deg, rgba(255, 251, 243, 0.96), rgba(255, 251, 243, 0.77) 60%, rgba(255, 251, 243, 0.28));
+}
+
+/* Payments page only: photo and status chips adapt to the existing theme. */
+.payments-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.35) 48%, rgba(0, 0, 0, 0.04));
+}
+
+:root[data-theme="light"] .payments-hero-shade {
+  background: linear-gradient(90deg, rgba(32, 26, 18, 0.73), rgba(32, 26, 18, 0.29) 48%, rgba(32, 26, 18, 0.03));
+}
+
+.payments-status-success { background: #073d29; color: #4ce38b; }
+.payments-status-pending { background: #45310d; color: #ffd364; }
+.payments-status-cancelled { background: #a91f2c; color: #ffffff; }
+
+:root[data-theme="light"] .payments-status-success { background: #d8f2e1; color: #11683b; }
+:root[data-theme="light"] .payments-status-pending { background: #fff0c9; color: #855600; }
+:root[data-theme="light"] .payments-status-cancelled { background: #a91f2c; color: #ffffff; }
+
+/* Messages page: photo overlay and category labels only. */
+.messages-hero-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.54) 38%, rgba(0, 0, 0, 0.06));
+}
+
+:root[data-theme="light"] .messages-hero-shade {
+  background: linear-gradient(90deg, rgba(32, 26, 18, 0.78), rgba(32, 26, 18, 0.34) 38%, rgba(32, 26, 18, 0.04));
+}
+
+.messages-badge-booking { background: #073455; color: #c6e9ff; }
+.messages-badge-offer { background: #06432c; color: #8cf4bb; }
+.messages-badge-news { background: #55380b; color: #ffe0a0; }
+.messages-badge-notice { background: #303841; color: #d7e2ed; }
+
+:root[data-theme="light"] .messages-badge-booking { background: #dbeefa; color: #10517b; }
+:root[data-theme="light"] .messages-badge-offer { background: #d9f3e5; color: #126441; }
+:root[data-theme="light"] .messages-badge-news { background: #fff0cb; color: #81530c; }
+:root[data-theme="light"] .messages-badge-notice { background: #e6eaf0; color: #3e5363; }
+
+/* Profile page photo and accessible local notification switches. */
+.profile-hero-shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.42) 45%, rgba(0, 0, 0, 0.06)); }
+:root[data-theme="light"] .profile-hero-shade { background: linear-gradient(90deg, rgba(32, 26, 18, 0.78), rgba(32, 26, 18, 0.27) 45%, rgba(32, 26, 18, 0.03)); }
+.profile-switch { appearance: none; position: relative; width: 39px; height: 22px; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-highlight); cursor: pointer; transition: background 180ms ease; }
+.profile-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 180ms ease, background 180ms ease; }
+.profile-switch:checked { background: #f5c65b; border-color: #d2a133; }
+.profile-switch:checked::after { transform: translateX(17px); background: #24190c; }
+.profile-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Registration carousel: keep tour photography legible in both themes. */
+.auth-carousel-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 15%, rgba(0, 0, 0, 0.2) 44%, rgba(0, 0, 0, 0.79) 100%);
+}
+
+:root[data-theme="light"] .auth-carousel-shade {
+  background: linear-gradient(180deg, rgba(26, 20, 14, 0.04) 15%, rgba(26, 20, 14, 0.14) 44%, rgba(26, 20, 14, 0.73) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-carousel-slide { transition: none; }
 }

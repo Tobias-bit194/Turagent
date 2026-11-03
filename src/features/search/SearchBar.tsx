@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MapPin,
+  CalendarDays,
+  Users,
+  Search,
+} from "lucide-react";
+
+export default function SearchBar() {
+  const router = useRouter();
+
+  const [destination, setDestination] = useState("");
+  const [date, setDate] = useState("");
+  const [people, setPeople] = useState("2");
+
+  function handleSearch() {
+    const params = new URLSearchParams();
+
+    if (destination) {
+      params.set("q", destination);
+    }
+
+    if (date) {
+      params.set("date", date);
+    }
+
+    params.set("people", people);
+
+    router.push(`/home?${params.toString()}#destinations`);
+  }
+
+  return (
+    <section aria-label="Tur qidirish" className="relative z-10 -mt-[96px] mb-5 w-[850px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-2xl">
+      <div className="flex gap-3">
+        <div className="flex h-[50px] flex-1 items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+          <MapPin className="text-[var(--accent)]" size={22} />
+
+          <div className="flex-1">
+            <p className="text-[11px]">Qayerga?</p>
+
+            <select
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+              className="w-full bg-transparent text-[11px] text-[var(--muted)] outline-none"
+            >
+              <option value="">Yo‘nalishni tanlang</option>
+              <option value="Dubai">Dubai</option>
+              <option value="Istanbul">Istanbul</option>
+              <option value="Bali">Bali</option>
+              <option value="Santorini">Santorini</option>
+              <option value="Bangkok">Bangkok</option>
+              <option value="Maldiv">Maldiv orollari</option>
+              <option value="Parij">Parij</option>
+              <option value="Tokio">Tokio</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex h-[50px] w-[230px] items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+          <CalendarDays className="text-[var(--accent)]" size={22} />
+
+          <div>
+            <p className="text-[11px]">Qachon?</p>
+
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-[150px] bg-transparent text-[11px] text-[var(--muted)] outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="flex h-[50px] w-[150px] items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+          <Users className="text-[var(--accent)]" size={21} />
+
+          <div className="flex-1">
+            <p className="text-[11px]">Necha kishi?</p>
+
+            <select
+              value={people}
+              onChange={(e) => setPeople(e.target.value)}
+              className="w-full bg-transparent text-[11px] text-[var(--muted)] outline-none"
+            >
+              <option value="1">1 kishi</option>
+              <option value="2">2 kishi</option>
+              <option value="3">3 kishi</option>
+              <option value="4">4 kishi</option>
+              <option value="5">5 kishi</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSearch}
+          className="gold-button flex w-[150px] items-center justify-center gap-3 rounded-lg text-[14px] font-semibold text-black"
+        >
+          <Search size={19} />
+          Qidirish
+        </button>
+      </div>
+    </section>
+  );
+}
