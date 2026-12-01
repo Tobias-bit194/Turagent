@@ -10,7 +10,7 @@ import SpecialOffers from "@/features/offers/SpecialOffers";
 export const metadata: Metadata = {
   title: "Bosh sahifa",
   description:
-    "Luxury Travel bilan dunyo bo‘ylab eng yaxshi sayohatlarni toping.",
+    "Luxury Trip bilan dunyo bo‘ylab eng yaxshi sayohatlarni toping.",
 };
 
 type Props = {

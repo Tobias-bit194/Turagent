@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 import {
@@ -11,6 +13,10 @@ import {
   TicketPercent,
 } from "lucide-react";
 
+import { useLang } from "@/context/LanguageContext";
+import { phrase } from "@/i18n/content";
+import { txt } from "@/i18n/text";
+
 const categories = [
   { name: "Avia turlar", icon: Plane },
   { name: "Mehmonxonalar", icon: Hotel },
@@ -22,6 +28,7 @@ const categories = [
 ];
 
 export default function Categories() {
+  const lang = useLang();
   return (
     <section id="categories" className="mb-6 scroll-mt-5">
       <div className="grid grid-cols-[repeat(7,1fr)_2fr] gap-3">
@@ -36,8 +43,8 @@ export default function Categories() {
             >
               <Icon size={27} className="text-[var(--accent)]" />
 
-              <span className="text-center text-[10px] text-[var(--secondary)]">
-                {category.name}
+              <span className="text-center text-[12px] text-[var(--secondary)]">
+                {phrase(lang, category.name)}
               </span>
             </Link>
           );
@@ -49,8 +56,8 @@ export default function Categories() {
         >
           <TicketPercent size={26} className="text-[var(--accent)]" />
 
-          <span className="text-[11px]">
-            Maxsus takliflar
+          <span className="text-[13px]">
+            {txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}
           </span>
         </Link>
       </div>

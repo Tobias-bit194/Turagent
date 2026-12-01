@@ -3,10 +3,10 @@ import Header from "@/features/header/Header";
 import PaymentsPageContent from "@/features/payments/PaymentsPageContent";
 
 export const metadata: Metadata = {
-  title: "To‘lovlar tarixi | Luxury Travel",
-  description: "Luxury Travel sayohat to‘lovlari tarixi sahifasining namoyish versiyasi.",
+  title: "To‘lovlar tarixi | Luxury Trip",
+  description: "Luxury Trip sayohat to‘lovlari tarixi sahifasining namoyish versiyasi.",
   openGraph: {
-    title: "To‘lovlar tarixi | Luxury Travel",
+    title: "To‘lovlar tarixi | Luxury Trip",
     description: "Sayohat to‘lovlari tarixi sahifasining namoyish versiyasi.",
     url: "/payments",
   },

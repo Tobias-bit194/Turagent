@@ -5,9 +5,9 @@ import HelpPageContent from "@/features/help/HelpPageContent";
 
 export const metadata: Metadata = {
   title: "Yordam markazi",
-  description: "Luxury Travel yordam markazi: sayohatlarni qidirish, bron, to‘lov va hujjatlar haqidagi ko‘p so‘raladigan savollar.",
+  description: "Luxury Trip yordam markazi: sayohatlarni qidirish, bron, to‘lov va hujjatlar haqidagi ko‘p so‘raladigan savollar.",
   openGraph: {
-    title: "Yordam markazi | Luxury Travel",
+    title: "Yordam markazi | Luxury Trip",
     description: "Sayohat, bron va hujjatlar bo‘yicha savol va javoblar.",
     url: "/help",
     images: [{

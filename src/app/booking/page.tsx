@@ -5,10 +5,10 @@ import BookingPageContent from "@/features/booking/BookingPageContent";
 import Header from "@/features/header/Header";
 
 export const metadata: Metadata = {
-  title: "Bron qilish | Luxury Travel",
-  description: "Luxury Travel sayohati uchun demo bron qilish jarayoni. Haqiqiy bron yoki to‘lov yaratilmaydi.",
+  title: "Bron qilish | Luxury Trip",
+  description: "Luxury Trip sayohati uchun demo bron qilish jarayoni. Haqiqiy bron yoki to‘lov yaratilmaydi.",
   openGraph: {
-    title: "Bron qilish | Luxury Travel",
+    title: "Bron qilish | Luxury Trip",
     description: "Tanlangan sayohat ma’lumotlarini ko‘rib chiqish uchun demo bron qilish sahifasi.",
     url: "/booking",
   },

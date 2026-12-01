@@ -6,9 +6,12 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 
 import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useLang } from "@/context/LanguageContext";
 import AuthTravelCarousel from "@/features/auth/AuthTravelCarousel";
 import BrandLogo from "@/features/header/BrandLogo";
 import ThemeToggle from "@/features/header/ThemeToggle";
+import LanguageToggle from "@/features/header/LanguageToggle";
+import { txt, type Lang } from "@/i18n/text";
 
 type FormValues = {
   firstName: string;
@@ -28,28 +31,28 @@ const initialValues: FormValues = {
   confirmPassword: "",
 };
 
-function validate(values: FormValues): FormErrors {
+function validate(values: FormValues, lang: Lang): FormErrors {
   const errors: FormErrors = {};
 
-  if (!values.firstName.trim()) errors.firstName = "Ismingizni kiriting.";
-  if (!values.lastName.trim()) errors.lastName = "Familiyangizni kiriting.";
+  if (!values.firstName.trim()) errors.firstName = txt(lang, "Ismingizni kiriting.", "Введите имя.", "Enter your first name.");
+  if (!values.lastName.trim()) errors.lastName = txt(lang, "Familiyangizni kiriting.", "Введите фамилию.", "Enter your last name.");
 
   if (!values.email.trim()) {
-    errors.email = "Email manzilingizni kiriting.";
+    errors.email = txt(lang, "Email manzilingizni kiriting.", "Введите адрес email.", "Enter your email address.");
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "To‘g‘ri email manzilini kiriting.";
+    errors.email = txt(lang, "To‘g‘ri email manzilini kiriting.", "Введите корректный email.", "Enter a valid email address.");
   }
 
   if (!values.password) {
-    errors.password = "Parolni kiriting.";
+    errors.password = txt(lang, "Parolni kiriting.", "Введите пароль.", "Enter a password.");
   } else if (values.password.length < 8) {
-    errors.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
+    errors.password = txt(lang, "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.", "Пароль должен содержать не меньше 8 символов.", "The password must be at least 8 characters.");
   }
 
   if (!values.confirmPassword) {
-    errors.confirmPassword = "Parolni tasdiqlang.";
+    errors.confirmPassword = txt(lang, "Parolni tasdiqlang.", "Подтвердите пароль.", "Confirm the password.");
   } else if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = "Parollar bir xil emas.";
+    errors.confirmPassword = txt(lang, "Parollar bir xil emas.", "Пароли не совпадают.", "The passwords do not match.");
   }
 
   return errors;
@@ -58,6 +61,7 @@ function validate(values: FormValues): FormErrors {
 export default function RegisterPageContent() {
   const router = useRouter();
   const { register } = useDemoAuth();
+  const lang = useLang();
   const [values, setValues] = useState<FormValues>(initialValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [showPassword, setShowPassword] = useState(false);
@@ -74,7 +78,7 @@ export default function RegisterPageContent() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, lang);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     register({
@@ -87,37 +91,35 @@ export default function RegisterPageContent() {
   }
 
   const inputClass =
-    "h-[50px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] pl-11 pr-4 text-[14px] text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--line-gold)] focus:ring-1 focus:ring-[var(--line-gold)]";
-  const labelClass = "mb-2 block text-[13px] font-semibold text-[var(--foreground)]";
+    "auth-field h-[50px] w-full rounded-lg border bg-[var(--input)] pl-11 pr-4 text-[16px] text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted)]";
+  const labelClass = "mb-2 block text-[15px] font-semibold text-[var(--foreground)]";
   const iconClass = "pointer-events-none absolute left-4 top-[17px] text-[var(--accent)]";
 
   return (
     <main className="grid h-screen grid-cols-2 overflow-hidden">
-      <AuthTravelCarousel />
+      <div className="relative h-full overflow-hidden">
+        <AuthTravelCarousel />
+        <div className="absolute left-8 top-8 z-30 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+          <BrandLogo />
+        </div>
+      </div>
 
       <section className="flex h-full min-h-0 flex-col overflow-y-auto border-l border-[var(--line-soft)] bg-[var(--surface-raised)] px-[clamp(50px,5vw,100px)] py-6 text-[var(--foreground)]">
-        <div className="flex items-center justify-between">
-          <BrandLogo />
-          <ThemeToggle />
-        </div>
-
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center py-5">
-          <div className="mb-5">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--accent)]">
-              Luxury Travel
-            </p>
-            <h1 className="font-serif text-[clamp(38px,3.1vw,52px)] leading-tight tracking-[-0.025em]">
-              Ro‘yxatdan o‘tish
+        <div className="mx-auto my-auto w-full max-w-[520px] py-4">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <h1 className="font-serif text-[clamp(38px,3.1vw,52px)] leading-none tracking-[-0.025em]">
+              {txt(lang, "Ro‘yxatdan o‘tish", "Регистрация", "Register")}
             </h1>
-            <p className="mt-2 text-[14px] leading-6 text-[var(--muted)]">
-              Luxury Travel olamiga xush kelibsiz. Quyidagi maydonlarni to‘ldiring.
-            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
           </div>
 
           <form noValidate autoComplete="off" onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="register-first-name" className={labelClass}>Ism</label>
+                <label htmlFor="register-first-name" className={labelClass}>{txt(lang, "Ism", "Имя", "First name")}</label>
                 <div className="relative">
                   <UserRound size={17} aria-hidden="true" className={iconClass} />
                   <input
@@ -125,16 +127,16 @@ export default function RegisterPageContent() {
                     type="text"
                     value={values.firstName}
                     onChange={(event) => updateField("firstName", event.target.value)}
-                    placeholder="Ismingiz"
+                    placeholder={txt(lang, "Ismingiz", "Ваше имя", "Your first name")}
                     aria-invalid={Boolean(errors.firstName)}
                     aria-describedby={errors.firstName ? "register-first-name-error" : undefined}
                     className={inputClass}
                   />
                 </div>
-                {errors.firstName && <p id="register-first-name-error" className="mt-1.5 text-[12px] text-[var(--booking-error)]">{errors.firstName}</p>}
+                {errors.firstName && <p id="register-first-name-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.firstName}</p>}
               </div>
               <div>
-                <label htmlFor="register-last-name" className={labelClass}>Familiya</label>
+                <label htmlFor="register-last-name" className={labelClass}>{txt(lang, "Familiya", "Фамилия", "Last name")}</label>
                 <div className="relative">
                   <UserRound size={17} aria-hidden="true" className={iconClass} />
                   <input
@@ -142,13 +144,13 @@ export default function RegisterPageContent() {
                     type="text"
                     value={values.lastName}
                     onChange={(event) => updateField("lastName", event.target.value)}
-                    placeholder="Familiyangiz"
+                    placeholder={txt(lang, "Familiyangiz", "Ваша фамилия", "Your last name")}
                     aria-invalid={Boolean(errors.lastName)}
                     aria-describedby={errors.lastName ? "register-last-name-error" : undefined}
                     className={inputClass}
                   />
                 </div>
-                {errors.lastName && <p id="register-last-name-error" className="mt-1.5 text-[12px] text-[var(--booking-error)]">{errors.lastName}</p>}
+                {errors.lastName && <p id="register-last-name-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.lastName}</p>}
               </div>
             </div>
 
@@ -168,11 +170,11 @@ export default function RegisterPageContent() {
                   className={inputClass}
                 />
               </div>
-              {errors.email && <p id="register-email-error" className="mt-1.5 text-[12px] text-[var(--booking-error)]">{errors.email}</p>}
+              {errors.email && <p id="register-email-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.email}</p>}
             </div>
 
             <div>
-              <label htmlFor="register-password" className={labelClass}>Parol</label>
+              <label htmlFor="register-password" className={labelClass}>{txt(lang, "Parol", "Пароль", "Password")}</label>
               <div className="relative">
                 <LockKeyhole size={17} aria-hidden="true" className={iconClass} />
                 <input
@@ -181,14 +183,14 @@ export default function RegisterPageContent() {
                   autoComplete="new-password"
                   value={values.password}
                   onChange={(event) => updateField("password", event.target.value)}
-                  placeholder="Kamida 8 ta belgi"
+                  placeholder={txt(lang, "Kamida 8 ta belgi", "Не меньше 8 символов", "At least 8 characters")}
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? "register-password-error" : undefined}
                   className={`${inputClass} !pr-12`}
                 />
                 <button
                   type="button"
-                  aria-label={showPassword ? "Parolni yashirish" : "Parolni ko‘rsatish"}
+                  aria-label={showPassword ? txt(lang, "Parolni yashirish", "Скрыть пароль", "Hide password") : txt(lang, "Parolni ko‘rsatish", "Показать пароль", "Show password")}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((shown) => !shown)}
                   className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[var(--muted)] hover:text-[var(--accent)]"
@@ -196,11 +198,11 @@ export default function RegisterPageContent() {
                   {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
               </div>
-              {errors.password && <p id="register-password-error" className="mt-1.5 text-[12px] text-[var(--booking-error)]">{errors.password}</p>}
+              {errors.password && <p id="register-password-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.password}</p>}
             </div>
 
             <div>
-              <label htmlFor="register-confirm-password" className={labelClass}>Parolni tasdiqlash</label>
+              <label htmlFor="register-confirm-password" className={labelClass}>{txt(lang, "Parolni tasdiqlash", "Подтверждение пароля", "Confirm password")}</label>
               <div className="relative">
                 <LockKeyhole size={17} aria-hidden="true" className={iconClass} />
                 <input
@@ -209,7 +211,7 @@ export default function RegisterPageContent() {
                   autoComplete="new-password"
                   value={values.confirmPassword}
                   onChange={(event) => updateField("confirmPassword", event.target.value)}
-                  placeholder="Parolni qayta kiriting"
+                  placeholder={txt(lang, "Parolni qayta kiriting", "Повторите пароль", "Enter the password again")}
                   aria-invalid={Boolean(errors.confirmPassword)}
                   aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
                   className={`${inputClass} !pr-12`}
@@ -224,25 +226,21 @@ export default function RegisterPageContent() {
                   {showConfirmation ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
               </div>
-              {errors.confirmPassword && <p id="register-confirm-password-error" className="mt-1.5 text-[12px] text-[var(--booking-error)]">{errors.confirmPassword}</p>}
+              {errors.confirmPassword && <p id="register-confirm-password-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.confirmPassword}</p>}
             </div>
 
-            <button type="submit" className="gold-button flex h-[52px] w-full items-center justify-center gap-2 rounded-lg text-[14px] font-bold text-[#24190c]">
-              Ro‘yxatdan o‘tish <ArrowRight size={18} aria-hidden="true" />
+            <button type="submit" className="gold-button flex h-[52px] w-full items-center justify-center gap-2 rounded-lg text-[16px] font-bold text-white">
+              {txt(lang, "Ro‘yxatdan o‘tish", "Зарегистрироваться", "Register")} <ArrowRight size={18} aria-hidden="true" />
             </button>
           </form>
 
-          <p className="mt-5 text-center text-[13px] text-[var(--muted)]">
-            Akkauntingiz bormi?{" "}
+          <p className="mt-5 text-center text-[15px] text-[var(--muted)]">
+            {txt(lang, "Akkauntingiz bormi?", "Уже есть аккаунт?", "Already have an account?")}{" "}
             <Link href="/login" className="font-bold text-[var(--accent)] underline-offset-4 hover:underline">
-              Kirish
+              {txt(lang, "Kirish", "Войти", "Sign in")}
             </Link>
           </p>
         </div>
-
-        <p className="text-center text-[11px] tracking-wide text-[var(--muted)]">
-          Luxury Travel · Demo ro‘yxatdan o‘tish
-        </p>
       </section>
     </main>
   );

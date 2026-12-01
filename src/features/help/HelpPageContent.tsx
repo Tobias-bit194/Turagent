@@ -12,6 +12,9 @@ import type { LucideIcon } from "lucide-react";
 import { faqs } from "@/data/faq";
 import type { FaqCategory } from "@/types/faq";
 import SupportChatModal from "./SupportChatModal";
+import { useLang } from "@/context/LanguageContext";
+import { localizedFaqs } from "@/i18n/content";
+import { txt } from "@/i18n/text";
 
 type Category = FaqCategory | "all";
 type FormValues = { name: string; email: string; subject: string; message: string };
@@ -46,9 +49,11 @@ export default function HelpPageContent() {
   const [notice, setNotice] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const chatButtonRef = useRef<HTMLButtonElement>(null);
+  const lang = useLang();
+  const visibleFaqs = localizedFaqs(lang);
 
   const normalizedQuery = query.trim().toLocaleLowerCase("uz");
-  const shownFaqs = faqs.filter((item) =>
+  const shownFaqs = visibleFaqs.filter((item) =>
     (category === "all" || item.category === category) &&
     (!normalizedQuery || `${item.question} ${item.answer}`.toLocaleLowerCase("uz").includes(normalizedQuery))
   );
@@ -81,9 +86,9 @@ export default function HelpPageContent() {
       <section className="help-hero relative h-[195px] overflow-hidden border-b border-[var(--line-gold)] bg-cover bg-center text-white" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1900')" }}>
         <div className="help-hero-shade absolute inset-0" />
         <div className="relative mx-auto flex h-full w-[calc(100%-84px)] flex-col justify-center">
-          <p className="text-[11px] font-semibold tracking-[6px] text-[#f5c65b]">— LUXURY TRAVEL</p>
-          <h1 className="mt-1 font-serif text-[70px] leading-none text-[#f5c65b]">Yordam</h1>
-          <p className="mt-1 max-w-[430px] text-[20px] leading-[1.35] text-[#f5f1e9]">Har doim siz bilan. Savollaringizga tez va qulay javob oling.</p>
+          <p className="text-[13px] font-semibold tracking-[6px] text-[#1F7071]">— LUXURY TRIP</p>
+          <h1 className="mt-1 font-serif text-[70px] leading-none text-[#1F7071]">{txt(lang, "Yordam", "Помощь", "Help")}</h1>
+          <p className="mt-1 max-w-[430px] text-[22px] leading-[1.35] text-[#FFFFFF]">{txt(lang, "Har doim siz bilan. Savollaringizga tez va qulay javob oling.", "Мы рядом. Получайте быстрые и удобные ответы на вопросы.", "We are here. Get quick, convenient answers to your questions.")}</p>
         </div>
       </section>
 
@@ -91,7 +96,7 @@ export default function HelpPageContent() {
         <form onSubmit={(event) => { event.preventDefault(); document.getElementById("faq-results")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} role="search" className="relative z-10 flex h-[88px] items-center gap-2 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-4">
           <div className="flex h-[54px] min-w-0 flex-1 items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 focus-within:border-[var(--accent)]">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[var(--accent)]"><Search size={21} /></span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Savollarni qidirish" placeholder="Savolingizni kiriting..." className="w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-[var(--muted)]" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label={txt(lang, "Savollarni qidirish", "Поиск вопросов", "Search questions")} placeholder={txt(lang, "Savolingizni kiriting...", "Введите вопрос...", "Enter your question...")} className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-[var(--muted)]" />
           </div>
           <button type="submit" className="gold-button flex h-[54px] w-[132px] shrink-0 items-center justify-center gap-2 rounded-lg font-semibold text-black"><Search size={19} />Qidirish</button>
         </form>
@@ -100,7 +105,7 @@ export default function HelpPageContent() {
           {contactCards.map(({ label, status, icon: Icon }) => (
             <div key={label} className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] px-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[var(--accent)]"><Icon size={23} /></span>
-              <div className="min-w-0"><h2 className="text-[12px] font-semibold leading-tight">{label}</h2><p className="mt-1 text-[10px] leading-tight text-[var(--muted)]">{status}</p></div>
+              <div className="min-w-0"><h2 className="text-[14px] font-semibold leading-tight">{label}</h2><p className="mt-1 text-[12px] leading-tight text-[var(--muted)]">{status}</p></div>
             </div>
           ))}
         </section>
@@ -108,23 +113,23 @@ export default function HelpPageContent() {
 
       <div className="mx-auto mt-3 grid w-[calc(100%-84px)] grid-cols-[minmax(255px,320px)_minmax(380px,1fr)_minmax(390px,560px)] items-start gap-6">
         <aside className="rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-2.5">
-          <h2 className="flex items-center gap-4 border-b border-[var(--line-soft)] px-2 py-1.5 pb-3 text-[19px] font-semibold"><LifeBuoy size={29} className="text-[var(--accent)]" />Yordam markazi</h2>
+          <h2 className="flex items-center gap-4 border-b border-[var(--line-soft)] px-2 py-1.5 pb-3 text-[21px] font-semibold"><LifeBuoy size={29} className="text-[var(--accent)]" />{txt(lang, "Yordam markazi", "Центр помощи", "Help center")}</h2>
           <nav aria-label="Yordam toifalari" className="mt-2 grid gap-0.5">
             {categories.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" aria-pressed={category === id} onClick={() => chooseCategory(id)} className={`flex h-[39px] items-center gap-4 rounded-lg px-3 text-left text-[13px] transition-colors ${category === id ? "border border-[var(--line-gold)] bg-[var(--selected)] text-[var(--accent)]" : "hover:bg-[var(--hover)] hover:text-[var(--accent)]"}`}>
+              <button key={id} type="button" aria-pressed={category === id} onClick={() => chooseCategory(id)} className={`flex h-[39px] items-center gap-4 rounded-lg px-3 text-left text-[15px] transition-colors ${category === id ? "border border-[var(--line-gold)] bg-[var(--selected)] text-[var(--accent)]" : "hover:bg-[var(--hover)] hover:text-[var(--accent)]"}`}>
                 <Icon size={21} className="shrink-0" />{label}
               </button>
             ))}
           </nav>
           <div className="mt-2 rounded-lg border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-4">
-            <div className="flex items-center gap-3"><Headset size={36} className="text-[var(--accent)]" /><div><h3 className="text-[15px] font-semibold text-[var(--accent)]">Hali ham savolingiz bormi?</h3><p className="mt-0.5 text-[11px] text-[var(--secondary)]">Namoyish chatini oching</p></div></div>
-            <button ref={chatButtonRef} type="button" onClick={() => setChatOpen(true)} className="gold-button mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-semibold text-black">Bizga yozing <ArrowRight size={16} /></button>
+            <div className="flex items-center gap-3"><Headset size={36} className="text-[var(--accent)]" /><div><h3 className="text-[17px] font-semibold text-[var(--accent)]">Hali ham savolingiz bormi?</h3><p className="mt-0.5 text-[13px] text-[var(--secondary)]">Namoyish chatini oching</p></div></div>
+            <button ref={chatButtonRef} type="button" onClick={() => setChatOpen(true)} className="gold-button mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-black">Bizga yozing <ArrowRight size={16} /></button>
           </div>
         </aside>
 
         <section id="faq-results" className="min-w-0 scroll-mt-5" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="mt-1 text-[24px] font-semibold leading-tight">{category === "all" ? "Tez-tez so‘raladigan savollar" : categories.find((item) => item.id === category)?.label}</h2>
-          <p className="mt-1 text-[16px] text-[var(--secondary)]">Eng ko‘p so‘raladigan savollar va javoblar</p>
+          <h2 id="faq-heading" className="mt-1 text-[26px] font-semibold leading-tight">{category === "all" ? "Tez-tez so‘raladigan savollar" : categories.find((item) => item.id === category)?.label}</h2>
+          <p className="mt-1 text-[18px] text-[var(--secondary)]">Eng ko‘p so‘raladigan savollar va javoblar</p>
           <div className="mt-4 grid gap-2">
             {shownFaqs.length ? shownFaqs.map((faq) => {
               const expanded = openId === faq.id;
@@ -132,35 +137,35 @@ export default function HelpPageContent() {
                 <article key={faq.id} className={`overflow-hidden rounded-xl border bg-[var(--surface)] transition-colors ${expanded ? "border-[var(--line-gold)]" : "border-[var(--line)] hover:border-[var(--line-gold)]"}`}>
                   <button type="button" aria-expanded={expanded} aria-controls={`answer-${faq.id}`} onClick={() => setOpenId(expanded ? null : faq.id)} className="flex min-h-[45px] w-full items-center gap-3 px-3 text-left">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[var(--accent)]"><CircleHelp size={23} /></span>
-                    <span className="min-w-0 flex-1 font-serif text-[15px] font-semibold leading-snug">{faq.question}</span>
+                    <span className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-snug">{faq.question}</span>
                     {expanded ? <ChevronUp size={18} className="shrink-0 text-[var(--accent)]" /> : <ChevronDown size={18} className="shrink-0" />}
                   </button>
-                  <div id={`answer-${faq.id}`} data-open={expanded} className="help-answer" aria-hidden={!expanded}><div className="overflow-hidden"><p className="px-4 pb-4 pl-[64px] text-[13px] leading-[1.5] text-[var(--secondary)]">{faq.answer}</p></div></div>
+                  <div id={`answer-${faq.id}`} data-open={expanded} className="help-answer" aria-hidden={!expanded}><div className="overflow-hidden"><p className="px-4 pb-4 pl-[64px] text-[15px] leading-[1.5] text-[var(--secondary)]">{faq.answer}</p></div></div>
                 </article>
               );
-            }) : <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><h3 className="font-semibold">Savolingiz topilmadi</h3><p className="mt-2 text-sm text-[var(--secondary)]">Boshqa so‘z bilan qidiring yoki barcha savollarni ko‘ring.</p><button type="button" onClick={() => { setQuery(""); chooseCategory("all"); }} className="mt-4 text-sm font-semibold text-[var(--accent)] underline">Barcha savollar</button></div>}
+            }) : <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><h3 className="font-semibold">{txt(lang, "Savolingiz topilmadi", "Вопрос не найден", "Question not found")}</h3><p className="mt-2 text-base text-[var(--secondary)]">{txt(lang, "Boshqa so‘z bilan qidiring yoki barcha savollarni ko‘ring.", "Поищите другим словом или посмотрите все вопросы.", "Try another word or view all questions.")}</p><button type="button" onClick={() => { setQuery(""); chooseCategory("all"); }} className="mt-4 text-base font-semibold text-[var(--accent)] underline">{txt(lang, "Barcha savollar", "Все вопросы", "All questions")}</button></div>}
           </div>
         </section>
 
         <aside className="grid gap-3">
           <section className="help-consultation relative h-[195px] overflow-hidden rounded-xl border border-[var(--line-gold)] bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000')" }}>
             <div className="help-consultation-shade absolute inset-0" />
-            <div className="relative flex h-full flex-col items-start justify-center px-5"><h2 className="font-serif text-[22px] font-semibold text-[var(--accent)]">Shaxsiy maslahat kerakmi?</h2><p className="mt-2 max-w-[265px] text-[13px] leading-5 text-[var(--secondary)]">Savolingiz bo‘lsa, murojaat shaklini ko‘rib chiqing.</p><a href="#support-form" className="gold-button mt-3 inline-flex h-10 items-center gap-3 rounded-lg px-6 text-[13px] font-semibold text-black">Maslahat olish <ArrowRight size={17} /></a></div>
+            <div className="relative flex h-full flex-col items-start justify-center px-5"><h2 className="font-serif text-[24px] font-semibold text-[var(--accent)]">Shaxsiy maslahat kerakmi?</h2><p className="mt-2 max-w-[265px] text-[15px] leading-5 text-[var(--secondary)]">Savolingiz bo‘lsa, murojaat shaklini ko‘rib chiqing.</p><a href="#support-form" className="gold-button mt-3 inline-flex h-10 items-center gap-3 rounded-lg px-6 text-[15px] font-semibold text-black">Maslahat olish <ArrowRight size={17} /></a></div>
           </section>
 
           <section id="support-form" className="scroll-mt-5 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-5">
-            <h2 className="text-[19px] font-semibold">Bizga xabar yuboring</h2>
-            <p className="mt-1 text-[13px] text-[var(--secondary)]">Murojaat shakli namoyish uchun ko‘rsatilgan.</p>
+            <h2 className="text-[21px] font-semibold">{txt(lang, "Bizga xabar yuboring", "Напишите нам", "Send us a message")}</h2>
+            <p className="mt-1 text-[15px] text-[var(--secondary)]">Murojaat shakli namoyish uchun ko‘rsatilgan.</p>
             <form noValidate onSubmit={submitForm} className="mt-3 grid gap-2.5">
               <div className="grid grid-cols-2 gap-3">
-                <div><label htmlFor="help-name" className="sr-only">Ismingiz</label><div className="flex h-10 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 focus-within:border-[var(--accent)]"><UserRound size={17} className="shrink-0 text-[var(--muted)]" /><input id="help-name" value={form.name} onChange={(event) => updateField("name", event.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "help-name-error" : undefined} placeholder="Ismingiz *" className="w-full min-w-0 bg-transparent text-[12px] outline-none" /></div>{errors.name && <p id="help-name-error" className="mt-1 text-[11px] text-red-500">{errors.name}</p>}</div>
-                <div><label htmlFor="help-email" className="sr-only">Email manzilingiz</label><div className="flex h-10 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 focus-within:border-[var(--accent)]"><Mail size={17} className="shrink-0 text-[var(--muted)]" /><input id="help-email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} aria-invalid={!!errors.email} aria-describedby={errors.email ? "help-email-error" : undefined} placeholder="Email manzilingiz *" className="w-full min-w-0 bg-transparent text-[12px] outline-none" /></div>{errors.email && <p id="help-email-error" className="mt-1 text-[11px] text-red-500">{errors.email}</p>}</div>
+                <div><label htmlFor="help-name" className="sr-only">Ismingiz</label><div className="flex h-10 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 focus-within:border-[var(--accent)]"><UserRound size={17} className="shrink-0 text-[var(--muted)]" /><input id="help-name" value={form.name} onChange={(event) => updateField("name", event.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "help-name-error" : undefined} placeholder="Ismingiz *" className="w-full min-w-0 bg-transparent text-[14px] outline-none" /></div>{errors.name && <p id="help-name-error" className="mt-1 text-[13px] text-red-500">{errors.name}</p>}</div>
+                <div><label htmlFor="help-email" className="sr-only">Email manzilingiz</label><div className="flex h-10 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 focus-within:border-[var(--accent)]"><Mail size={17} className="shrink-0 text-[var(--muted)]" /><input id="help-email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} aria-invalid={!!errors.email} aria-describedby={errors.email ? "help-email-error" : undefined} placeholder="Email manzilingiz *" className="w-full min-w-0 bg-transparent text-[14px] outline-none" /></div>{errors.email && <p id="help-email-error" className="mt-1 text-[13px] text-red-500">{errors.email}</p>}</div>
               </div>
-              <div><label htmlFor="help-subject" className="mb-1 block text-[12px] text-[var(--secondary)]">Mavzu *</label><select id="help-subject" value={form.subject} onChange={(event) => updateField("subject", event.target.value)} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "help-subject-error" : undefined} className="h-10 w-full rounded-md border border-[var(--line)] bg-[var(--input)] px-3 text-[12px] outline-none focus:border-[var(--accent)]"><option value="">Mavzuni tanlang</option><option value="travel">Sayohat haqida</option><option value="booking">Bron va to‘lov haqida</option><option value="documents">Viza va hujjatlar haqida</option><option value="other">Boshqa savol</option></select>{errors.subject && <p id="help-subject-error" className="mt-1 text-[11px] text-red-500">{errors.subject}</p>}</div>
-              <div><label htmlFor="help-message" className="mb-1 block text-[12px] text-[var(--secondary)]">Xabaringiz *</label><textarea id="help-message" value={form.message} onChange={(event) => updateField("message", event.target.value)} aria-invalid={!!errors.message} aria-describedby={errors.message ? "help-message-error" : undefined} placeholder="Savolingizni bu yerda yozing..." className="h-[67px] w-full resize-none rounded-md border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-[12px] outline-none focus:border-[var(--accent)]" />{errors.message && <p id="help-message-error" className="mt-1 text-[11px] text-red-500">{errors.message}</p>}</div>
-              <button type="submit" className="gold-button flex h-[45px] items-center justify-center gap-3 rounded-lg text-[13px] font-semibold text-black"><Send size={17} /> Xabar yuborish <ArrowRight size={16} /></button>
-              {notice && <p role="status" className="text-[12px] leading-4 text-[var(--accent)]">{notice}</p>}
-              <p className="text-[11px] leading-4 text-[var(--muted)]">Yuborish hozircha mavjud emas; kiritilgan ma’lumotlar saqlanmaydi.</p>
+              <div><label htmlFor="help-subject" className="mb-1 block text-[14px] text-[var(--secondary)]">Mavzu *</label><select id="help-subject" value={form.subject} onChange={(event) => updateField("subject", event.target.value)} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "help-subject-error" : undefined} className="h-10 w-full rounded-md border border-[var(--line)] bg-[var(--input)] px-3 text-[14px] outline-none focus:border-[var(--accent)]"><option value="">Mavzuni tanlang</option><option value="travel">Sayohat haqida</option><option value="booking">Bron va to‘lov haqida</option><option value="documents">Viza va hujjatlar haqida</option><option value="other">Boshqa savol</option></select>{errors.subject && <p id="help-subject-error" className="mt-1 text-[13px] text-red-500">{errors.subject}</p>}</div>
+              <div><label htmlFor="help-message" className="mb-1 block text-[14px] text-[var(--secondary)]">Xabaringiz *</label><textarea id="help-message" value={form.message} onChange={(event) => updateField("message", event.target.value)} aria-invalid={!!errors.message} aria-describedby={errors.message ? "help-message-error" : undefined} placeholder="Savolingizni bu yerda yozing..." className="h-[67px] w-full resize-none rounded-md border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-[14px] outline-none focus:border-[var(--accent)]" />{errors.message && <p id="help-message-error" className="mt-1 text-[13px] text-red-500">{errors.message}</p>}</div>
+              <button type="submit" className="gold-button flex h-[45px] items-center justify-center gap-3 rounded-lg text-[15px] font-semibold text-black"><Send size={17} /> Xabar yuborish <ArrowRight size={16} /></button>
+              {notice && <p role="status" className="text-[14px] leading-4 text-[var(--accent)]">{notice}</p>}
+              <p className="text-[13px] leading-4 text-[var(--muted)]">Yuborish hozircha mavjud emas; kiritilgan ma’lumotlar saqlanmaydi.</p>
             </form>
           </section>
         </aside>

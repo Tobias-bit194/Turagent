@@ -26,7 +26,7 @@ export async function generateMetadata({
 
     openGraph: {
       type: "website",
-      siteName: "Luxury Travel",
+      siteName: "Luxury Trip",
       title: tour.name,
       description: tour.description,
       url: `/${slug}`,

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLang } from "@/context/LanguageContext";
+import { phrase } from "@/i18n/content";
+import { peopleCount, txt } from "@/i18n/text";
 import {
   MapPin,
   CalendarDays,
@@ -11,6 +14,7 @@ import {
 
 export default function SearchBar() {
   const router = useRouter();
+  const lang = useLang();
 
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
@@ -33,28 +37,28 @@ export default function SearchBar() {
   }
 
   return (
-    <section aria-label="Tur qidirish" className="relative z-10 -mt-[96px] mb-5 w-[850px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-2xl">
+    <section aria-label={txt(lang, "Tur qidirish", "Поиск тура", "Search tours")} className="relative z-10 -mt-[96px] mb-5 w-[850px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-2xl">
       <div className="flex gap-3">
         <div className="flex h-[50px] flex-1 items-center gap-3 rounded-lg border border-[var(--line)] px-3">
           <MapPin className="text-[var(--accent)]" size={22} />
 
           <div className="flex-1">
-            <p className="text-[11px]">Qayerga?</p>
+            <p className="text-[13px] font-bold">{txt(lang, "Qayerga?", "Куда?", "Where?")}</p>
 
             <select
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
-              className="w-full bg-transparent text-[11px] text-[var(--muted)] outline-none"
+              className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
-              <option value="">Yo‘nalishni tanlang</option>
+              <option value="">{txt(lang, "Yo‘nalishni tanlang", "Выберите направление", "Choose a destination")}</option>
               <option value="Dubai">Dubai</option>
               <option value="Istanbul">Istanbul</option>
               <option value="Bali">Bali</option>
               <option value="Santorini">Santorini</option>
               <option value="Bangkok">Bangkok</option>
-              <option value="Maldiv">Maldiv orollari</option>
-              <option value="Parij">Parij</option>
-              <option value="Tokio">Tokio</option>
+              <option value="Maldiv">{phrase(lang, "Maldiv orollari")}</option>
+              <option value="Parij">{phrase(lang, "Parij")}</option>
+              <option value="Tokio">{phrase(lang, "Tokio")}</option>
             </select>
           </div>
         </div>
@@ -63,13 +67,13 @@ export default function SearchBar() {
           <CalendarDays className="text-[var(--accent)]" size={22} />
 
           <div>
-            <p className="text-[11px]">Qachon?</p>
+            <p className="text-[13px] font-bold">{txt(lang, "Qachon?", "Когда?", "When?")}</p>
 
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-[150px] bg-transparent text-[11px] text-[var(--muted)] outline-none"
+              className="w-[150px] bg-transparent text-[13px] text-[var(--muted)] outline-none"
             />
           </div>
         </div>
@@ -78,18 +82,18 @@ export default function SearchBar() {
           <Users className="text-[var(--accent)]" size={21} />
 
           <div className="flex-1">
-            <p className="text-[11px]">Necha kishi?</p>
+            <p className="text-[13px] font-bold">{txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}</p>
 
             <select
               value={people}
               onChange={(e) => setPeople(e.target.value)}
-              className="w-full bg-transparent text-[11px] text-[var(--muted)] outline-none"
+              className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
-              <option value="1">1 kishi</option>
-              <option value="2">2 kishi</option>
-              <option value="3">3 kishi</option>
-              <option value="4">4 kishi</option>
-              <option value="5">5 kishi</option>
+              <option value="1">{peopleCount(lang, 1)}</option>
+              <option value="2">{peopleCount(lang, 2)}</option>
+              <option value="3">{peopleCount(lang, 3)}</option>
+              <option value="4">{peopleCount(lang, 4)}</option>
+              <option value="5">{peopleCount(lang, 5)}</option>
             </select>
           </div>
         </div>
@@ -97,10 +101,10 @@ export default function SearchBar() {
         <button
           type="button"
           onClick={handleSearch}
-          className="gold-button flex w-[150px] items-center justify-center gap-3 rounded-lg text-[14px] font-semibold text-black"
+          className="gold-button flex w-[150px] items-center justify-center gap-3 rounded-lg text-[16px] font-semibold text-black"
         >
           <Search size={19} />
-          Qidirish
+          {txt(lang, "Qidirish", "Искать", "Search")}
         </button>
       </div>
     </section>

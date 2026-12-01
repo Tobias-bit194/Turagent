@@ -5,10 +5,14 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 
 import { tours } from "@/data/tours";
+import { useLang } from "@/context/LanguageContext";
+import { localizeTour } from "@/i18n/content";
+import { txt } from "@/i18n/text";
 
 export default function AuthTravelCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<number[]>([]);
+  const lang = useLang();
 
   useEffect(() => {
     if (tours.length < 2) return;
@@ -26,11 +30,12 @@ export default function AuthTravelCarousel() {
 
   return (
     <section
-      aria-label="Sayohat yo‘nalishlari"
+      aria-label={txt(lang, "Sayohat yo‘nalishlari", "Направления путешествий", "Travel destinations")}
       aria-roledescription="karusel"
-      className="relative min-h-screen overflow-hidden bg-[#19150f] text-white"
+      className="relative min-h-screen overflow-hidden bg-[#121716] text-[#F3F0E8]"
     >
-      {tours.map((tour, index) => {
+      {tours.map((source, index) => {
+        const tour = localizeTour(source, lang);
         const active = index === activeIndex;
         const hasImage = Boolean(tour.image) && !failedImages.includes(tour.id);
 
@@ -56,21 +61,21 @@ export default function AuthTravelCarousel() {
                 }
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_55%_35%,#594222,#17130f_70%)] text-[#f5c65b]">
+              <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_55%_35%,#1FA3A3,#121716_70%)] text-[#5EC7C2]">
                 <MapPin size={72} strokeWidth={1} aria-hidden="true" />
-                <span className="sr-only">Surat mavjud emas</span>
+                <span className="sr-only">{txt(lang, "Surat mavjud emas", "Изображение недоступно", "Image unavailable")}</span>
               </div>
             )}
             <div className="auth-carousel-shade absolute inset-0" />
             <div className="absolute inset-x-0 bottom-[130px] z-10 px-[70px]">
-              <p className="mb-5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.24em] text-[#f5c65b]">
+              <p className="mb-5 flex items-center gap-2 text-[14px] font-semibold uppercase tracking-[0.24em] text-[#5EC7C2]">
                 <MapPin size={15} aria-hidden="true" /> {tour.country}
               </p>
               <h2 className="font-serif text-[clamp(54px,5.3vw,90px)] leading-[1.04] tracking-[-0.035em]">
                 {tour.name}
               </h2>
-              <div className="my-7 h-px w-[68px] bg-[#f5c65b]" />
-              <p className="max-w-[540px] text-[15px] leading-7 text-white/90">
+              <div className="my-7 h-px w-[68px] bg-[#31403D]" />
+              <p className="max-w-[540px] text-[17px] leading-7 text-white/90">
                 {tour.description}
               </p>
             </div>
@@ -80,32 +85,32 @@ export default function AuthTravelCarousel() {
 
       {tours.length > 1 && (
         <div className="absolute inset-x-0 bottom-[54px] z-20 flex items-center justify-between px-[70px]">
-          <div className="flex items-center gap-2.5" aria-label="Slaydni tanlash">
+          <div className="flex items-center gap-2.5" aria-label={txt(lang, "Slaydni tanlash", "Выбор слайда", "Choose a slide")}>
             {tours.map((tour, index) => (
               <button
                 key={tour.id}
                 type="button"
-                aria-label={`${tour.name} slaydini ko‘rsatish`}
+                aria-label={txt(lang, `${localizeTour(tour, lang).name} slaydini ko‘rsatish`, `Показать слайд: ${localizeTour(tour, lang).name}`, `Show the ${localizeTour(tour, lang).name} slide`)}
                 aria-current={index === activeIndex ? "true" : undefined}
                 onClick={() => setActiveIndex(index)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? "w-10 bg-[#f5c65b]" : "w-1.5 bg-white/55 hover:bg-white"}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? "w-10 bg-[#28B8B5]" : "w-1.5 bg-white/55 hover:bg-white"}`}
               />
             ))}
           </div>
           <div className="flex gap-3">
             <button
               type="button"
-              aria-label="Oldingi slayd"
+              aria-label={txt(lang, "Oldingi slayd", "Предыдущий слайд", "Previous slide")}
               onClick={() => moveSlide(-1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#f5c65b] hover:text-[#f5c65b]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
             >
               <ArrowLeft size={19} aria-hidden="true" />
             </button>
             <button
               type="button"
-              aria-label="Keyingi slayd"
+              aria-label={txt(lang, "Keyingi slayd", "Следующий слайд", "Next slide")}
               onClick={() => moveSlide(1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#f5c65b] hover:text-[#f5c65b]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
             >
               <ArrowRight size={19} aria-hidden="true" />
             </button>

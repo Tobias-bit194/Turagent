@@ -1,15 +1,21 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMessages } from "@/context/MessagesContext";
 import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useLang } from "@/context/LanguageContext";
+import { txt } from "@/i18n/text";
 import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
 import BrandLogo from "./BrandLogo";
 import NotificationsDropdown from "./NotificationsDropdown";
 
 import {
+  Compass,
+  ClipboardList,
   Plane,
   House,
   Tag,
@@ -29,15 +35,17 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { unreadCount, ready } = useMessages();
-  const { profile, isSignedIn, signOut } = useDemoAuth();
+  const { profile, isSignedIn, signOut, avatar } = useDemoAuth();
+  const lang = useLang();
   const notificationsRef = useRef<HTMLDivElement>(null);
   const onDestinations = pathname === "/destinations";
   const onOffers = pathname === "/special-offers";
+  const onCustom = pathname === "/trip-builder";
   const onBookings = pathname === "/bookings";
   const onHelp = pathname === "/help";
   const onHome = pathname === "/" || pathname === "/home";
   const displayName = isSignedIn && profile ? `${profile.firstName} ${profile.lastName}` : "Demo User";
-  const displayEmail = isSignedIn && profile ? profile.email : "Namoyish profili";
+  const displayEmail = isSignedIn && profile ? profile.email : txt(lang, "Namoyish profili", "Демонстрационный профиль", "Demo profile");
   const initials = isSignedIn && profile ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase() : "DU";
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -61,46 +69,52 @@ export default function Header() {
   }, [notificationsOpen]);
 
   return (
-    <header className="relative z-30 h-[64px] border-b border-[var(--line-gold)] bg-[var(--surface)]">
-      <div className="mx-auto flex h-full w-[calc(100%-100px)] items-center justify-between gap-5">
+    <header className="relative z-30 h-[72px] border-b border-[var(--line-gold)] bg-[var(--surface)]">
+      <div className="mx-auto flex h-full w-[calc(100%-48px)] items-center justify-between gap-4">
         <BrandLogo />
 
-        <nav aria-label="Asosiy navigatsiya" className="flex h-full items-center gap-5 whitespace-nowrap text-[12px] text-[var(--muted)]">
+        <nav aria-label={txt(lang, "Asosiy navigatsiya", "Основная навигация", "Main navigation")} className="flex h-full items-center gap-3 whitespace-nowrap text-[15px] font-bold text-[var(--muted)]">
           <Link
             href="/home"
             className={`flex h-full items-center gap-2 ${onHome ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}
           >
             <House size={17} />
-            Bosh sahifa
+            {txt(lang, "Bosh sahifa", "Главная", "Home")}
           </Link>
 
           <Link href="/destinations" className={`flex h-full items-center gap-2 ${onDestinations ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <Plane size={17} />
-            Yo‘nalishlar
+            {txt(lang, "Yo‘nalishlar", "Направления", "Destinations")}
           </Link>
 
           <Link href="/special-offers" className={`flex h-full items-center gap-2 ${onOffers ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <Tag size={17} />
-            Maxsus takliflar
+            {txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}
+          </Link>
+
+          <Link href="/trip-builder" className={`flex h-full items-center gap-2 ${onCustom ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+            <Compass size={17} />
+            {txt(lang, "Sayohat tuzish", "Конструктор", "Trip builder")}
           </Link>
 
           <Link href="/bookings" className={`flex h-full items-center gap-2 ${onBookings ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <CalendarDays size={17} />
-            Mening bronlarim
+            {txt(lang, "Mening bronlarim", "Мои брони", "My bookings")}
           </Link>
 
           <Link href="/help" className={`flex h-full items-center gap-2 ${onHelp ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <CircleHelp size={17} />
-            Yordam
+            {txt(lang, "Yordam", "Помощь", "Help")}
           </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
           <div className="relative">
             <button
               type="button"
-              aria-label="Qidiruvni ochish"
+              aria-label={txt(lang, "Qidiruvni ochish", "Открыть поиск", "Open search")}
               aria-expanded={searchOpen}
               onClick={() => { setSearchOpen(!searchOpen); setNotificationsOpen(false); setProfileOpen(false); }}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-gold)] hover:bg-[var(--hover)]"
@@ -117,10 +131,10 @@ export default function Header() {
                   name="q"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Yo‘nalishni qidiring..."
-                  className="min-w-0 flex-1 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-xs outline-none"
+                  placeholder={txt(lang, "Yo‘nalishni qidiring...", "Найти направление...", "Search a destination...")}
+                  className="min-w-0 flex-1 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-[15px] font-bold outline-none"
                 />
-                <button type="submit" aria-label="Qidirish" className="gold-button rounded-md px-3 text-black">
+                <button type="submit" aria-label={txt(lang, "Qidirish", "Искать", "Search")} className="gold-button rounded-md px-3 text-black">
                   <Search size={17} />
                 </button>
               </form>
@@ -130,14 +144,14 @@ export default function Header() {
           <div className="relative" ref={notificationsRef}>
             <button
               type="button"
-              aria-label={ready && unreadCount > 0 ? `Bildirishnomalar, ${unreadCount} ta o‘qilmagan xabar` : "Bildirishnomalar"}
+              aria-label={ready && unreadCount > 0 ? txt(lang, `Bildirishnomalar, ${unreadCount} ta o‘qilmagan xabar`, `Уведомления, непрочитанных: ${unreadCount}`, `Notifications, ${unreadCount} unread`) : txt(lang, "Bildirishnomalar", "Уведомления", "Notifications")}
               aria-expanded={notificationsOpen}
               aria-controls="header-notifications"
               onClick={() => { setNotificationsOpen(!notificationsOpen); setSearchOpen(false); setProfileOpen(false); }}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-gold)]"
             >
               <Bell size={19} />
-              {ready && unreadCount > 0 && <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f5c65b] px-0.5 text-[10px] font-bold leading-none text-black">{unreadCount}</span>}
+              {ready && unreadCount > 0 && <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1F7071] px-0.5 text-[12px] font-bold leading-none text-[#FFFFFF]">{unreadCount}</span>}
             </button>
 
             {notificationsOpen && <NotificationsDropdown onClose={() => setNotificationsOpen(false)} />}
@@ -146,16 +160,16 @@ export default function Header() {
           <div className="relative">
             <button
               type="button"
-              aria-label="Profil menyusi"
+              aria-label={txt(lang, "Profil menyusi", "Меню профиля", "Profile menu")}
               aria-expanded={profileOpen}
               onClick={() => { setProfileOpen(!profileOpen); setSearchOpen(false); setNotificationsOpen(false); }}
               className="flex h-11 items-center gap-2 rounded-xl border border-[var(--line-gold)] px-2"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--avatar)] text-[var(--accent)]">
-                {initials}
+              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[var(--avatar)] text-[var(--accent)]">
+                {avatar ? <Image src={avatar} alt="" width={32} height={32} unoptimized className="h-8 w-8 object-cover" /> : initials}
               </div>
 
-              <span className="text-[12px]">
+              <span className="text-[15px] font-bold">
                 {displayName}
               </span>
 
@@ -163,32 +177,34 @@ export default function Header() {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-[52px] w-[235px] overflow-hidden rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-2xl">
+              <div className="absolute right-0 top-[52px] w-[280px] overflow-hidden rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-2xl">
                 <div className="border-b border-[var(--line-soft)] p-4">
-                  <p className="text-sm font-semibold">
+                  <p className="text-[16px] font-bold">
                     {displayName}
                   </p>
-                  <p className="mt-1 text-[11px] text-[var(--muted)]">
+                  <p className="mt-1 text-[14px] font-bold text-[var(--muted)]">
                     {displayEmail}
                   </p>
                 </div>
 
-                <div className="p-2 text-[12px]">
-                  <ProfileItem href="/bookings" icon={<CalendarDays size={16} />} text="Mening bronlarim" />
-                  <ProfileItem href="/favorites" icon={<Heart size={16} />} text="Sevimli yo‘nalishlar" />
-                  <ProfileItem href="/payments" icon={<Wallet size={16} />} text="To‘lovlar tarixi" />
-                  <ProfileItem href="/messages" icon={<Mail size={16} />} text="Xabarlar" />
+                <div className="p-2 text-[15px] font-bold">
+                  <ProfileItem href="/bookings" icon={<CalendarDays size={16} />} text={txt(lang, "Mening bronlarim", "Мои брони", "My bookings")} />
+                  <ProfileItem href="/favorites" icon={<Heart size={16} />} text={txt(lang, "Sevimli yo‘nalishlar", "Избранные направления", "Favorite destinations")} />
+                  <ProfileItem href="/payments" icon={<Wallet size={16} />} text={txt(lang, "To‘lovlar tarixi", "История платежей", "Payment history")} />
+                  <ProfileItem href="/messages" icon={<Mail size={16} />} text={txt(lang, "Xabarlar", "Сообщения", "Messages")} />
+                  <ProfileItem href="/trip-builder" icon={<Compass size={16} />} text={txt(lang, "Sayohat tuzish", "Конструктор", "Trip builder")} />
+                  <ProfileItem href="/admin" icon={<ClipboardList size={16} />} text={txt(lang, "Admin so‘rovlari", "Запросы админа", "Admin requests")} />
 
                   <div className="my-1 rounded-lg bg-[var(--selected)]">
-                    <ProfileItem href="/profile" icon={<Settings size={16} />} text="Sozlamalar" />
+                    <ProfileItem href="/profile" icon={<Settings size={16} />} text={txt(lang, "Sozlamalar", "Настройки", "Settings")} />
                   </div>
 
                   {isSignedIn ? (
                     <button type="button" onClick={() => { signOut(); setProfileOpen(false); router.push("/login"); }} className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--accent)]">
-                      <LogOut size={16} /> Chiqish
+                      <LogOut size={16} /> {txt(lang, "Chiqish", "Выйти", "Sign out")}
                     </button>
                   ) : (
-                    <ProfileItem href="/login" icon={<LogOut size={16} />} text="Kirish" />
+                    <ProfileItem href="/login" icon={<LogOut size={16} />} text={txt(lang, "Kirish", "Войти", "Sign in")} />
                   )}
                 </div>
               </div>

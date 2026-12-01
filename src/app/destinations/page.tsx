@@ -5,10 +5,10 @@ import DestinationsCatalog from "@/features/destinations/DestinationsCatalog";
 
 export const metadata: Metadata = {
   title: "Yo‘nalishlar",
-  description: "Luxury Travel sayohat yo‘nalishlarini qidiring, filtrlang va o‘zingizga mos turni tanlang.",
+  description: "Luxury Trip sayohat yo‘nalishlarini qidiring, filtrlang va o‘zingizga mos turni tanlang.",
   openGraph: {
-    title: "Yo‘nalishlar | Luxury Travel",
-    description: "Luxury Travel sayohat yo‘nalishlarini qidiring, filtrlang va o‘zingizga mos turni tanlang.",
+    title: "Yo‘nalishlar | Luxury Trip",
+    description: "Luxury Trip sayohat yo‘nalishlarini qidiring, filtrlang va o‘zingizga mos turni tanlang.",
     url: "/destinations",
     images: [{
       url: "https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?w=1200",

@@ -9,36 +9,49 @@ export type DemoProfile = {
   phone: string;
 };
 
-type AuthSnapshot = { profile: DemoProfile | null; isSignedIn: boolean };
+type AuthSnapshot = { profile: DemoProfile | null; isSignedIn: boolean; avatar: string | null };
 type DemoAuthContextValue = AuthSnapshot & {
   ready: boolean;
   register: (profile: DemoProfile) => void;
   signIn: (email: string) => "ok" | "missing" | "mismatch";
   saveProfile: (profile: DemoProfile) => void;
+  saveAvatar: (avatar: string | null) => boolean;
   signOut: () => void;
 };
 
 const PROFILE_KEY = "luxury-travel-demo-profile";
 const SIGNED_IN_KEY = "luxury-travel-demo-signed-in";
-const serverSnapshot: AuthSnapshot = { profile: null, isSignedIn: false };
-const emptySnapshot: AuthSnapshot = { profile: null, isSignedIn: false };
+const AVATAR_KEY = "luxury-travel-demo-avatar";
+const serverSnapshot: AuthSnapshot = { profile: null, isSignedIn: false, avatar: null };
+const emptySnapshot: AuthSnapshot = { profile: null, isSignedIn: false, avatar: null };
 const listeners = new Set<() => void>();
 const DemoAuthContext = createContext<DemoAuthContextValue | null>(null);
 let currentSnapshot: AuthSnapshot | null = null;
 
+function readAvatar() {
+  try {
+    const avatar = localStorage.getItem(AVATAR_KEY);
+    if (!avatar || !avatar.startsWith("data:image/") || avatar.length > 500000) return null;
+    return avatar;
+  } catch {
+    return null;
+  }
+}
+
 function readStorage(): AuthSnapshot {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? "null");
-    if (!stored || typeof stored !== "object") return emptySnapshot;
+    const avatar = readAvatar();
+    if (!stored || typeof stored !== "object") return { ...emptySnapshot, avatar };
     const data = stored as Record<string, unknown>;
-    if (typeof data.firstName !== "string" || typeof data.lastName !== "string" || typeof data.email !== "string") return emptySnapshot;
+    if (typeof data.firstName !== "string" || typeof data.lastName !== "string" || typeof data.email !== "string") return { ...emptySnapshot, avatar };
     const profile: DemoProfile = {
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
       phone: typeof data.phone === "string" ? data.phone : "",
     };
-    return { profile, isSignedIn: localStorage.getItem(SIGNED_IN_KEY) === "true" };
+    return { profile, isSignedIn: localStorage.getItem(SIGNED_IN_KEY) === "true", avatar };
   } catch {
     return emptySnapshot;
   }
@@ -54,7 +67,7 @@ function notify() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== PROFILE_KEY && event.key !== SIGNED_IN_KEY && event.key !== null) return;
+  if (event.key !== PROFILE_KEY && event.key !== SIGNED_IN_KEY && event.key !== AVATAR_KEY && event.key !== null) return;
   currentSnapshot = readStorage();
   notify();
 }
@@ -80,6 +93,23 @@ function saveProfile(profile: DemoProfile) {
   notify();
 }
 
+function saveAvatar(avatar: string | null) {
+  const previous = getSnapshot();
+  const nextAvatar = avatar && avatar.startsWith("data:image/") && avatar.length <= 500000 ? avatar : null;
+  if (avatar && !nextAvatar) return false;
+  currentSnapshot = { ...previous, avatar: nextAvatar };
+  try {
+    if (nextAvatar) localStorage.setItem(AVATAR_KEY, nextAvatar);
+    else localStorage.removeItem(AVATAR_KEY);
+  } catch {
+    currentSnapshot = previous;
+    notify();
+    return false;
+  }
+  notify();
+  return true;
+}
+
 function register(profile: DemoProfile) {
   const next: DemoProfile = {
     firstName: profile.firstName.trim(),
@@ -87,7 +117,7 @@ function register(profile: DemoProfile) {
     email: profile.email.trim(),
     phone: profile.phone.trim(),
   };
-  currentSnapshot = { profile: next, isSignedIn: true };
+  currentSnapshot = { profile: next, isSignedIn: true, avatar: getSnapshot().avatar };
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
     localStorage.setItem(SIGNED_IN_KEY, "true");
@@ -99,7 +129,7 @@ function signIn(email: string): "ok" | "missing" | "mismatch" {
   const profile = getSnapshot().profile;
   if (!profile) return "missing";
   if (profile.email.toLowerCase() !== email.trim().toLowerCase()) return "mismatch";
-  currentSnapshot = { profile, isSignedIn: true };
+  currentSnapshot = { ...getSnapshot(), profile, isSignedIn: true };
   try { localStorage.setItem(SIGNED_IN_KEY, "true"); } catch { /* Keep this tab usable. */ }
   notify();
   return "ok";
@@ -120,6 +150,7 @@ export function DemoAuthProvider({ children }: { children: React.ReactNode }) {
       register,
       signIn,
       saveProfile,
+      saveAvatar,
       signOut,
     }}>
       {children}

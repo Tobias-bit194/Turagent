@@ -3,10 +3,10 @@ import Header from "@/features/header/Header";
 import MessagesPageContent from "@/features/messages/MessagesPageContent";
 
 export const metadata: Metadata = {
-  title: "Xabarlar | Luxury Travel",
-  description: "Luxury Travel xabarlar sahifasining namoyish versiyasi: sayohat eslatmalari va takliflar.",
+  title: "Xabarlar | Luxury Trip",
+  description: "Luxury Trip xabarlar sahifasining namoyish versiyasi: sayohat eslatmalari va takliflar.",
   openGraph: {
-    title: "Xabarlar | Luxury Travel",
+    title: "Xabarlar | Luxury Trip",
     description: "Sayohat eslatmalari va takliflar uchun namoyish xabarlar sahifasi.",
     url: "/messages",
   },

@@ -5,10 +5,10 @@ import LoginPageContent from "@/features/auth/LoginPageContent";
 export const metadata: Metadata = {
   title: "Kirish",
   description:
-    "Luxury Travel akkauntiga kirish sahifasi. Kirish hozircha demo rejimida, haqiqiy avtorizatsiya mavjud emas.",
+    "Luxury Trip akkauntiga kirish sahifasi. Kirish hozircha demo rejimida, haqiqiy avtorizatsiya mavjud emas.",
   openGraph: {
-    title: "Kirish | Luxury Travel",
-    description: "Luxury Travel kirish sahifasining demo ko‘rinishi.",
+    title: "Kirish | Luxury Trip",
+    description: "Luxury Trip kirish sahifasining demo ko‘rinishi.",
     url: "/login",
   },
 };
