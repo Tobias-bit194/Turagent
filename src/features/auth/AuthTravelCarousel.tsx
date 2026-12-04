@@ -1,5 +1,7 @@
 "use client";
 
+import { tourImage } from "@/features/layout/travelPresentation";
+
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
@@ -11,7 +13,7 @@ import { txt } from "@/i18n/text";
 
 export default function AuthTravelCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [failedImages, setFailedImages] = useState<number[]>([]);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
   const lang = useLang();
 
   useEffect(() => {
@@ -32,12 +34,12 @@ export default function AuthTravelCarousel() {
     <section
       aria-label={txt(lang, "Sayohat yo‘nalishlari", "Направления путешествий", "Travel destinations")}
       aria-roledescription="karusel"
-      className="relative min-h-screen overflow-hidden bg-[#121716] text-[#F3F0E8]"
+      className="cp-auth-carousel relative min-h-screen overflow-hidden bg-[#121716] text-[#F3F0E8]"
     >
       {tours.map((source, index) => {
         const tour = localizeTour(source, lang);
         const active = index === activeIndex;
-        const hasImage = Boolean(tour.image) && !failedImages.includes(tour.id);
+        const hasImage = Boolean(tour.image) && !failedImages.includes(tour.slug);
 
         return (
           <div
@@ -47,7 +49,7 @@ export default function AuthTravelCarousel() {
           >
             {hasImage ? (
               <Image
-                src={tour.image}
+                src={tourImage(tour)}
                 alt=""
                 fill
                 unoptimized
@@ -56,7 +58,7 @@ export default function AuthTravelCarousel() {
                 className="object-cover"
                 onError={() =>
                   setFailedImages((images) =>
-                    images.includes(tour.id) ? images : [...images, tour.id],
+                    images.includes(tour.slug) ? images : [...images, tour.slug],
                   )
                 }
               />
@@ -93,7 +95,7 @@ export default function AuthTravelCarousel() {
                 aria-label={txt(lang, `${localizeTour(tour, lang).name} slaydini ko‘rsatish`, `Показать слайд: ${localizeTour(tour, lang).name}`, `Show the ${localizeTour(tour, lang).name} slide`)}
                 aria-current={index === activeIndex ? "true" : undefined}
                 onClick={() => setActiveIndex(index)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? "w-10 bg-[#28B8B5]" : "w-1.5 bg-white/55 hover:bg-white"}`}
+                className={`cp-action ${`h-1.5 rounded-full transition-[width,background-color] duration-200 ${index === activeIndex ? "w-10 bg-[#28B8B5]" : "w-1.5 bg-white/55 hover:bg-white"}`}`}
               />
             ))}
           </div>
@@ -102,7 +104,7 @@ export default function AuthTravelCarousel() {
               type="button"
               aria-label={txt(lang, "Oldingi slayd", "Предыдущий слайд", "Previous slide")}
               onClick={() => moveSlide(-1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
+              className="cp-action flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
             >
               <ArrowLeft size={19} aria-hidden="true" />
             </button>
@@ -110,7 +112,7 @@ export default function AuthTravelCarousel() {
               type="button"
               aria-label={txt(lang, "Keyingi slayd", "Следующий слайд", "Next slide")}
               onClick={() => moveSlide(1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
+              className="cp-action flex h-11 w-11 items-center justify-center rounded-full border border-white/65 bg-black/20 text-white transition-colors hover:border-[#5EC7C2] hover:text-[#5EC7C2]"
             >
               <ArrowRight size={19} aria-hidden="true" />
             </button>

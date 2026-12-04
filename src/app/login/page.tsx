@@ -1,3 +1,4 @@
+import "@/features/layout/customer.css";
 import type { Metadata } from "next";
 
 import LoginPageContent from "@/features/auth/LoginPageContent";

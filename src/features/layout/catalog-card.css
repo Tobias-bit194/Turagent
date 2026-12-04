@@ -1,0 +1,34 @@
+:is(.destinations-page,.special-offers-page,.customer-page) :is(.catalog-submit,.catalog-card-detail) { display: inline-flex; justify-content: center; align-items: center; gap: 10px; background-color: var(--button-bottom); background-image: linear-gradient(180deg,var(--button-top),var(--button-bottom)); color: var(--on-button); border: 0; border-radius: 16px; padding: 14px 24px; font-size: 15px; font-weight: 600; line-height: 1.4; box-shadow: var(--button-shadow); filter: brightness(1); transition: background-color 200ms ease, filter 200ms ease, box-shadow 200ms ease; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card { position: relative; min-width: 0; height: 100%; overflow: hidden; border-radius: 20px; background: var(--surface); box-shadow: var(--card-shadow); transition: box-shadow 250ms ease; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card:hover { box-shadow: var(--card-hover-shadow); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-link { display: flex; flex-direction: column; height: 100%; color: var(--foreground); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-photo { position: relative; height: clamp(180px,13vw,220px); flex-shrink: 0; overflow: hidden; background: var(--input); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-photo img { object-fit: cover; transform: scale(1); transition: transform 500ms cubic-bezier(.42,0,.58,1); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card:hover .catalog-card-photo img { transform: scale(1.045); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-badge { position: absolute; top: 14px; left: 14px; max-width: calc(100% - 76px); border-radius: 999px; padding: 6px 12px; background: var(--photo-action); color: var(--on-photo); font-size: 12px; line-height: 1.4; font-weight: 600; box-shadow: var(--control-shadow); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-info { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 20px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-country { display: flex; align-items: flex-start; gap: 6px; min-height: 38px; font-size: 13px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-country svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card h3 { margin: 6px 0 14px; font: 700 22px/1.35 var(--font-body); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-meta { display: grid; gap: 7px; margin-bottom: 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-meta span { display: flex; align-items: flex-start; gap: 8px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-meta svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-price span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-price strong { font-size: 26px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-detail { min-height: 40px; padding: 10px 14px; border-radius: 12px; font-size: 13px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-link:hover .catalog-card-detail { filter: brightness(.92); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; border: 0; color: var(--foreground); background: var(--surface-raised); box-shadow: var(--control-shadow); transition: background 180ms ease, color 180ms ease; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite:hover { background: var(--selected); color: var(--accent); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite[aria-pressed="true"] { background: var(--favorite-selected); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite[aria-pressed="true"] svg { fill: var(--favorite-active); color: var(--favorite-active); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-link { flex-direction: row; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-photo { width: 30%; min-width: 240px; max-width: 340px; height: auto; min-height: 238px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-info { padding: 24px 28px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-country { min-height: 0; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-meta { display: flex; flex-wrap: wrap; gap: 18px; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-favorite { left: clamp(188px,calc(30% - 52px),288px); right: auto; }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite:disabled { background: var(--surface-raised); color: var(--foreground); }
+:is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-link:focus-visible { outline-offset: -3px; border-radius: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card:hover .catalog-card-photo img { transform: none; } }

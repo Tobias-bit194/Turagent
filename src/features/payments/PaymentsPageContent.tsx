@@ -1,5 +1,7 @@
 "use client";
 
+import { tourImage } from "@/features/layout/travelPresentation";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -9,7 +11,8 @@ import {
 } from "lucide-react";
 import { demoBookings } from "@/data/bookings";
 import { demoPayments } from "@/data/payments";
-import { getTour } from "@/data/tours";
+import CatalogStatus from "@/features/catalog/CatalogStatus";
+import { useTours } from "@/context/CatalogContext";
 import { useLang } from "@/context/LanguageContext";
 import { localizeTour } from "@/i18n/content";
 import { txt, type Lang } from "@/i18n/text";
@@ -81,19 +84,19 @@ export default function PaymentsPageContent() {
   }, [selected]);
 
   return (
-    <main className="min-w-[1500px] pb-12">
-      <section className="relative h-[190px] overflow-hidden border-b border-[var(--line-gold)] text-white">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1800')" }} />
+    <main className="cp-main pb-12">
+      <section className="cp-hero relative h-[190px] overflow-hidden border-b border-[var(--line-gold)] text-white">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/home/hero.webp')" }} />
         <div className="payments-hero-shade absolute inset-0" />
-        <div className="relative mx-auto w-[calc(100%-88px)] pt-8">
+        <div className="cp-hero-inner relative mx-auto w-[calc(100%-88px)] pt-8">
           <p className="text-[14px] tracking-[4px] text-[#1F7071]">— LUXURY TRIP</p>
           <h1 className="mt-1 font-serif text-[62px] leading-none"><span className="text-[#1F7071]">{txt(lang, "To‘lovlar", "История", "Payment")}</span> {txt(lang, "tarixi", "платежей", "history")}</h1>
           <p className="mt-2 text-[22px] text-[#FFFFFF]">{txt(lang, "Barcha to‘lovlaringiz bir joyda", "Все ваши платежи в одном месте", "All your payments in one place")}</p>
         </div>
       </section>
 
-      <div className="mx-auto grid w-[calc(100%-88px)] grid-cols-[272px_minmax(0,1fr)_376px] items-start gap-[18px] pt-[18px]">
-        <aside aria-label={txt(lang, "Shaxsiy kabinet menyusi", "Меню личного кабинета", "Account menu")} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2">
+      <div className="cp-wrap mx-auto grid w-[calc(100%-88px)] grid-cols-[272px_minmax(0,1fr)_376px] cp-payments-layout items-start gap-[18px] pt-[18px]">
+        <aside aria-label={txt(lang, "Shaxsiy kabinet menyusi", "Меню личного кабинета", "Account menu")} className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2">
           <SidebarUnavailable icon={UserRound} label={txt(lang, "Profil ma’lumotlari", "Данные профиля", "Profile details")} unavailable={txt(lang, "Bu bo‘lim hali mavjud emas", "Этот раздел пока недоступен", "This section is not available yet")} />
           <SidebarLink href="/bookings" icon={CalendarDays} label={txt(lang, "Mening bronlarim", "Мои брони", "My bookings")} />
           <div className="flex h-[57px] items-center gap-7 rounded-lg bg-[var(--selected)] px-5 font-semibold text-[var(--accent)]"><CreditCard size={24} />{txt(lang, "To‘lovlar tarixi", "История платежей", "Payment history")}</div>
@@ -109,10 +112,10 @@ export default function PaymentsPageContent() {
               <h2 id="payments-heading" className="text-[25px] font-semibold">{txt(lang, "To‘lovlar tarixi", "История платежей", "Payment history")}</h2>
               <p className="mt-1 text-[16px] text-[var(--muted)]">{txt(lang, "Barcha amallar va to‘lovlaringiz haqida ma’lumot", "Сведения обо всех операциях и платежах", "Details of all your transactions and payments")}</p>
             </div>
-            <label className="relative flex h-[50px] w-[198px] shrink-0 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--input)] px-3">
+            <label className="cp-inset relative flex h-[50px] w-[198px] shrink-0 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--input)] px-3">
               <CalendarDays size={20} className="shrink-0" />
               <span className="pointer-events-none absolute left-[43px] top-[5px] text-[12px] text-[var(--muted)]">{txt(lang, "Sana oralig‘i", "Период", "Date range")}</span>
-              <select aria-label={txt(lang, "Sana oralig‘i", "Период", "Date range")} value={period} onChange={(event) => setPeriod(event.target.value as DateFilter)} className="h-full w-full appearance-none bg-transparent pl-0 pt-3 text-[14px] outline-none">
+              <select aria-label={txt(lang, "Sana oralig‘i", "Период", "Date range")} value={period} onChange={(event) => setPeriod(event.target.value as DateFilter)} className="cp-input h-full w-full appearance-none bg-transparent pl-0 pt-3 text-[14px] outline-none">
                 <option value="all">{txt(lang, "Barchasi", "Все", "All")}</option>
                 <option value="last30">{txt(lang, "So‘nggi 30 kun", "Последние 30 дней", "Last 30 days")}</option>
                 <option value="2026">{txt(lang, "2026-yil", "2026 год", "Year 2026")}</option>
@@ -125,20 +128,21 @@ export default function PaymentsPageContent() {
           <div className="mt-6 flex flex-wrap gap-2" aria-label={txt(lang, "To‘lov holati bo‘yicha filtrlash", "Фильтр по статусу платежа", "Filter by payment status")}>
             {filters.map(({ value, icon: Icon }) => {
               const count = value === "all" ? demoPayments.length : demoPayments.filter((payment) => payment.status === value).length;
-              return <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)} className={`flex h-[46px] items-center gap-2 rounded-lg border px-3 text-[14px] ${status === value ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}><Icon size={17} />{filterLabel(value, lang)} ({count})</button>;
+              return <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)} className={`cp-action ${`flex h-[46px] items-center gap-2 rounded-lg border px-3 text-[14px] ${status === value ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}`}><Icon size={17} />{filterLabel(value, lang)} ({count})</button>;
             })}
           </div>
 
-          <div className="mt-4 grid grid-cols-[140px_minmax(0,1fr)_136px_156px_104px] gap-3 px-2 pb-1 text-[12px] text-[var(--muted)]">
+          <div className="mt-4 grid grid-cols-[140px_minmax(0,1fr)_136px_156px_104px] cp-transaction-grid gap-3 px-2 pb-1 text-[12px] text-[var(--muted)]">
             <span>{txt(lang, "Sayohat", "Поездка", "Trip")}</span><span>{txt(lang, "To‘lov va sana", "Платёж и дата", "Payment and date")}</span><span>{txt(lang, "Summa", "Сумма", "Amount")}</span><span>{txt(lang, "Holat", "Статус", "Status")}</span><span>{txt(lang, "Amal", "Действие", "Action")}</span>
           </div>
           <div className="space-y-1">
+            <CatalogStatus layout="rows" />
             {visible.length ? visible.map((payment) => <PaymentRow key={payment.id} payment={payment} onDetails={() => setSelected(payment)} />) : (
-              <div className="flex min-h-[220px] flex-col items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] text-center">
+              <div className="cp-panel cp-inset flex min-h-[220px] flex-col items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] text-center">
                 <SearchX size={31} className="text-[var(--accent)]" />
                 <p className="mt-3 font-semibold">{txt(lang, "Bu filtrga mos to‘lov topilmadi.", "Платежей по этому фильтру нет.", "No payments match this filter.")}</p>
                 <p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Boshqa holat yoki sana oralig‘ini tanlang.", "Выберите другой статус или период.", "Choose another status or date range.")}</p>
-                <button type="button" onClick={() => { setStatus("all"); setPeriod("all"); }} className="mt-4 rounded-lg border border-[var(--line-gold)] px-4 py-2 text-[14px] text-[var(--accent)]">{txt(lang, "Filtrlarni tozalash", "Сбросить фильтры", "Clear filters")}</button>
+                <button type="button" onClick={() => { setStatus("all"); setPeriod("all"); }} className="cp-action mt-4 rounded-lg border border-[var(--line-gold)] px-4 py-2 text-[14px] text-[var(--accent)]">{txt(lang, "Filtrlarni tozalash", "Сбросить фильтры", "Clear filters")}</button>
               </div>
             )}
           </div>
@@ -146,7 +150,7 @@ export default function PaymentsPageContent() {
         </section>
 
         <aside className="space-y-3">
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
             <h2 className="text-[20px] font-semibold">{txt(lang, "To‘lovlar umumiy ko‘rinishi", "Обзор платежей", "Payments overview")}</h2>
             <p className="mt-3 text-[35px] font-bold text-[var(--accent)]">{formatAmount(successful)}</p>
             <p className="text-[15px] text-[var(--muted)]">{txt(lang, "Muvaffaqiyatli namuna to‘lovlar · USD", "Успешные образцы платежей · USD", "Successful sample payments · USD")}</p>
@@ -156,7 +160,7 @@ export default function PaymentsPageContent() {
               <SummaryRow icon={XCircle} label={statusLabel("cancelled", lang)} amount={cancelled} color="text-[var(--muted)]" />
             </div>
           </section>
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
             <h2 className="text-[20px] font-semibold">{txt(lang, "To‘lov usullari", "Способы оплаты", "Payment methods")}</h2>
             <p className="mt-1 text-[13px] text-[var(--muted)]">{txt(lang, "Faqat ko‘rgazmali karta namunalari", "Только показательные образцы карт", "Display-only card samples")}</p>
             <div className="mt-3 divide-y divide-[var(--line-soft)]">
@@ -186,16 +190,18 @@ function SidebarUnavailable({ icon: Icon, label, unavailable }: { icon: typeof C
 }
 
 function PaymentRow({ payment, onDetails }: { payment: Payment; onDetails: () => void }) {
+  const { getTour, loading } = useTours();
   const lang = useLang();
   const source = getTour(payment.tourSlug);
-  if (!source) return null;
-  const tour = localizeTour(source, lang);
-  return <article className="grid min-h-[88px] grid-cols-[140px_minmax(0,1fr)_136px_156px_104px] items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] p-1.5">
-    <Link href={`/${tour.slug}`} className="block h-[76px] overflow-hidden rounded-md bg-cover bg-center" style={{ backgroundImage: `url('${tour.image}')` }} aria-label={txt(lang, `${tour.name} tur sahifasi`, `Страница тура ${tour.name}`, `${tour.name} tour page`)} />
-    <div className="min-w-0"><Link href={`/${tour.slug}`} className="font-semibold hover:text-[var(--accent)]">{tour.name}</Link><p className="mt-1 truncate text-[14px] text-[var(--muted)]">{formatDate(payment.date, lang)} · {payment.id}</p><p className="mt-1 truncate text-[13px] text-[var(--muted)]">{payment.bookingId ? `${txt(lang, "Bron", "Бронь", "Booking")}: ${payment.bookingId}` : txt(lang, "Alohida namuna", "Отдельный образец", "Standalone sample")}</p></div>
+  if (loading) return null;
+  const tour = source ? localizeTour(source, lang) : undefined;
+  const name = tour?.name ?? payment.tourSlug;
+  return <article className="cp-payment-row grid min-h-[88px] grid-cols-[140px_minmax(0,1fr)_136px_156px_104px] cp-transaction-grid items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] p-1.5">
+    <Link href={`/${payment.tourSlug}`} className="block h-[76px] overflow-hidden rounded-md bg-cover bg-center" style={{ backgroundImage: `url('${tour ? tourImage(tour) : "/images/tour-placeholder.svg"}')` }} aria-label={txt(lang, `${name} tur sahifasi`, `Страница тура ${name}`, `${name} tour page`)} />
+    <div className="min-w-0"><Link href={`/${payment.tourSlug}`} className="font-semibold hover:text-[var(--accent)]">{name}</Link><p className="mt-1 truncate text-[14px] text-[var(--muted)]">{formatDate(payment.date, lang)} · {payment.id}</p><p className="mt-1 truncate text-[13px] text-[var(--muted)]">{payment.bookingId ? `${txt(lang, "Bron", "Бронь", "Booking")}: ${payment.bookingId}` : txt(lang, "Alohida namuna", "Отдельный образец", "Standalone sample")}</p></div>
     <div><p className="text-[21px] font-semibold">{formatAmount(payment.amount)}</p><p className="mt-1 text-[13px] text-[var(--muted)]">{payment.currency} · {payment.method}</p></div>
     <span className={`inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-2 text-[13px] font-semibold ${payment.status === "successful" ? "payments-status-success" : payment.status === "pending" ? "payments-status-pending" : "payments-status-cancelled"}`}>{payment.status === "successful" ? <CheckCircle2 size={17} /> : payment.status === "pending" ? <Clock3 size={17} /> : <XCircle size={17} />}{statusLabel(payment.status, lang)}</span>
-    <button type="button" onClick={onDetails} className="flex items-center justify-center gap-2 rounded-md border border-[var(--line-gold)] px-2 py-2 text-[14px] font-semibold text-[var(--accent)] hover:bg-[var(--hover)]">{txt(lang, "Batafsil", "Подробнее", "Details")} <ArrowRight size={16} /></button>
+    <button type="button" onClick={onDetails} className="cp-action flex items-center justify-center gap-2 rounded-md border border-[var(--line-gold)] px-2 py-2 text-[14px] font-semibold text-[var(--accent)] hover:bg-[var(--hover)]">{txt(lang, "Batafsil", "Подробнее", "Details")} <ArrowRight size={16} /></button>
   </article>;
 }
 
@@ -208,13 +214,14 @@ function DemoCard({ brand, description, note, color }: { brand: string; descript
 }
 
 function PaymentModal({ payment, onClose }: { payment: Payment; onClose: () => void }) {
+  const { getTour } = useTours();
   const lang = useLang();
   const source = getTour(payment.tourSlug);
   const tour = source ? localizeTour(source, lang) : undefined;
   const booking = demoBookings.find((item) => item.id === payment.bookingId);
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title" className="w-full max-w-[510px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface-raised)] shadow-2xl">
-      <div className="flex items-start justify-between border-b border-[var(--line)] px-6 py-5"><div><h2 id="payment-dialog-title" className="text-xl font-semibold">{txt(lang, "To‘lov tafsilotlari", "Детали платежа", "Payment details")}</h2><p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Demonstratsiya yozuvi", "Демонстрационная запись", "Demonstration record")}</p></div><button type="button" onClick={onClose} aria-label={txt(lang, "Yopish", "Закрыть", "Close")} className="rounded-md p-1 hover:bg-[var(--hover)]"><X size={22} /></button></div>
+  return <div className="cp-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title" className="cp-dialog w-full max-w-[510px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface-raised)] shadow-2xl">
+      <div className="flex items-start justify-between border-b border-[var(--line)] px-6 py-5"><div><h2 id="payment-dialog-title" className="text-xl font-semibold">{txt(lang, "To‘lov tafsilotlari", "Детали платежа", "Payment details")}</h2><p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Demonstratsiya yozuvi", "Демонстрационная запись", "Demonstration record")}</p></div><button type="button" onClick={onClose} aria-label={txt(lang, "Yopish", "Закрыть", "Close")} className="cp-action rounded-md p-1 hover:bg-[var(--hover)]"><X size={22} /></button></div>
       <dl className="grid grid-cols-2 gap-x-5 gap-y-5 px-6 py-6 text-[15px]">
         <Detail label={txt(lang, "Tranzaksiya raqami", "Номер транзакции", "Transaction number")} value={payment.id} />
         <Detail label={txt(lang, "Sana", "Дата", "Date")} value={formatDate(payment.date, lang)} />

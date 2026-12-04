@@ -1,0 +1,112 @@
+import type { Lang } from "./text";
+import { faqs } from "@/data/faq";
+import { localizedFaqs } from "./content";
+
+const copy: Record<string, [string, string]> = {
+  "Qidirish": ["Поиск", "Search"],
+  "Aloqa usullari": ["Способы связи", "Contact options"],
+  "Yordam toifalari": ["Категории помощи", "Help categories"],
+  "Hali ham savolingiz bormi?": ["Остались вопросы?", "Still have questions?"],
+  "Namoyish chatini oching": ["Откройте демонстрационный чат", "Open the demo chat"],
+  "Bizga yozing": ["Напишите нам", "Write to us"],
+  "Eng ko‘p so‘raladigan savollar va javoblar": ["Частые вопросы и ответы", "Frequently asked questions and answers"],
+  "Shaxsiy maslahat kerakmi?": ["Нужна консультация?", "Need advice?"],
+  "Savolingiz bo‘lsa, murojaat shaklini ko‘rib chiqing.": ["Если есть вопрос, воспользуйтесь формой обращения.", "Use the contact form if you have a question."],
+  "Maslahat olish": ["Получить консультацию", "Get advice"],
+  "Murojaat shakli namoyish uchun ko‘rsatilgan.": ["Форма обращения показана для демонстрации.", "This contact form is a demonstration."],
+  "Ismingiz": ["Ваше имя", "Your name"],
+  "Ismingiz *": ["Ваше имя *", "Your name *"],
+  "Email manzilingiz": ["Ваш email", "Your email"],
+  "Email manzilingiz *": ["Ваш email *", "Your email *"],
+  "Mavzu *": ["Тема *", "Subject *"],
+  "Mavzuni tanlang": ["Выберите тему", "Choose a subject"],
+  "Sayohat haqida": ["О путешествии", "About travel"],
+  "Bron va to‘lov haqida": ["О бронировании и оплате", "Booking and payment"],
+  "Viza va hujjatlar haqida": ["О визе и документах", "Visa and documents"],
+  "Boshqa savol": ["Другой вопрос", "Other question"],
+  "Xabaringiz *": ["Ваше сообщение *", "Your message *"],
+  "Savolingizni bu yerda yozing...": ["Напишите ваш вопрос...", "Write your question here..."],
+  "Xabar yuborish": ["Отправить сообщение", "Send message"],
+  "Yuborish hozircha mavjud emas; kiritilgan ma’lumotlar saqlanmaydi.": ["Отправка пока недоступна; введённые данные не сохраняются.", "Sending is not available; entered details are not saved."],
+  "Ismingizni kiriting.": ["Введите имя.", "Enter your name."],
+  "Email manzilingizni kiriting.": ["Введите email.", "Enter your email."],
+  "To‘g‘ri email manzilini kiriting.": ["Введите корректный email.", "Enter a valid email."],
+  "Mavzuni tanlang.": ["Выберите тему.", "Choose a subject."],
+  "Xabaringizni yozing.": ["Напишите сообщение.", "Write your message."],
+  "Majburiy maydonlarni tekshiring.": ["Проверьте обязательные поля.", "Check the required fields."],
+  "Namoyish versiyasida xabar yuborish hozircha mavjud emas. Ma’lumotlaringiz saqlanmadi.": ["В демоверсии отправка недоступна. Ваши данные не сохранены.", "Sending is not available in this demo. Your details were not saved."],
+  "Tez-tez so‘raladigan savollar": ["Частые вопросы", "Frequently asked questions"],
+  "Bron qilish va to‘lov": ["Бронирование и оплата", "Booking and payment"],
+  "O‘zgartirish va bekor qilish": ["Изменение и отмена", "Changes and cancellation"],
+  "Parvoz va transferlar": ["Перелёты и трансферы", "Flights and transfers"],
+  "Mehmonxonalar": ["Отели", "Hotels"],
+  "Viza va hujjatlar": ["Виза и документы", "Visa and documents"],
+  "Maxsus xizmatlar": ["Дополнительные услуги", "Special services"],
+  "Texnik yordam": ["Техническая помощь", "Technical help"],
+  "Namoyish chat": ["Демонстрационный чат", "Demo chat"],
+  "Tayyor FAQ javoblari": ["Готовые ответы FAQ", "Prepared FAQ answers"],
+  "Telefon orqali": ["По телефону", "By phone"],
+  "Raqam e’lon qilinmagan": ["Номер не опубликован", "Number not published"],
+  "Email orqali": ["По email", "By email"],
+  "Manzil e’lon qilinmagan": ["Адрес не опубликован", "Address not published"],
+  "Ofis manzili": ["Адрес офиса", "Office address"],
+  "Luxury Trip Support": ["Поддержка Luxury Trip", "Luxury Trip Support"],
+  "Demo chat · FAQ yordamchisi": ["Демочат · помощник FAQ", "Demo chat · FAQ assistant"],
+  "Chatni yopish": ["Закрыть чат", "Close chat"],
+  "Namoyish chati: javoblar oldindan tayyorlangan FAQ ma’lumotlaridan olinadi. Haqiqiy operator ulanmagan.": ["Демочат: ответы взяты из готовых FAQ. Настоящий оператор не подключён.", "Demo chat: answers come from prepared FAQs. No live agent is connected."],
+  "Chat xabarlari": ["Сообщения чата", "Chat messages"],
+  "Tezkor savollar": ["Быстрые вопросы", "Quick questions"],
+  "Xabaringiz": ["Ваше сообщение", "Your message"],
+  "Xabaringizni yozing...": ["Напишите сообщение...", "Write your message..."],
+  "Xabarni yuborish": ["Отправить сообщение", "Send message"],
+  "Enter — yuborish · Shift + Enter — yangi qator": ["Enter — отправить · Shift + Enter — новая строка", "Enter — send · Shift + Enter — new line"],
+  "Siz": ["Вы", "You"],
+  "FAQ yordamchisi": ["Помощник FAQ", "FAQ assistant"],
+  "Bron qilish": ["Бронирование", "Booking"],
+  "To‘lovlar": ["Платежи", "Payments"],
+  "Sayohat hujjatlari": ["Документы для поездки", "Travel documents"],
+  "Assalomu alaykum! Men FAQ ma’lumotlariga asoslangan namoyish yordamchisiman. Savolingizni yozing yoki tayyor mavzuni tanlang. Bu chatda haqiqiy operator yo‘q.": ["Здравствуйте! Я демонстрационный помощник на основе FAQ. Напишите вопрос или выберите тему. В этом чате нет настоящего оператора.", "Hello! I am a demo assistant based on FAQs. Write a question or choose a topic. There is no live agent in this chat."],
+  "Bu savol bo‘yicha tayyor javob topilmadi. Yordam sahifasidagi savollarni ko‘ring. Namoyish chati haqiqiy operatorga ulanmagan.": ["Готовый ответ не найден. Посмотрите вопросы на странице помощи. Демочат не подключён к настоящему оператору.", "No prepared answer was found. Check the help page. This demo chat is not connected to a live agent."],
+  "Xabar toifalari": ["Категории сообщений", "Message categories"],
+  "Xabarlar ro‘yxati": ["Список сообщений", "Message list"],
+  "Xabarlarni qidirish": ["Поиск сообщений", "Search messages"],
+  "Xabarlarni qidirish...": ["Найти сообщение...", "Search messages..."],
+  "Barchasini o‘qilgan qilish": ["Прочитать все", "Mark all as read"],
+  "O‘qilmagan": ["Не прочитано", "Unread"],
+  "O‘qilgan deb belgilash": ["Отметить прочитанным", "Mark as read"],
+  "Xabar tafsilotlari": ["Подробности сообщения", "Message details"],
+  "Xabarni o‘chirish": ["Удалить сообщение", "Delete message"],
+  "Yopish": ["Закрыть", "Close"],
+  "Bu namuna xabar ushbu brauzerdagi ro‘yxatdan olib tashlanadi. Davom etasizmi?": ["Этот пример сообщения будет удалён из списка в этом браузере. Продолжить?", "This sample message will be removed from this browser’s list. Continue?"],
+  "Bekor qilish": ["Отмена", "Cancel"],
+  "O‘chirish": ["Удалить", "Delete"],
+  "Namuna bron raqami": ["Номер примерной брони", "Sample booking number"],
+  "Ko‘rgazmali xabar · haqiqiy bildirishnoma emas": ["Пример сообщения · не настоящее уведомление", "Sample message · not a real notification"],
+  "Yordam": ["Помощь", "Help"],
+  "Bron": ["Бронь", "Booking"],
+  "Taklif": ["Предложение", "Offer"],
+  "Yangilik": ["Новость", "News"],
+  "Bildirishnoma": ["Уведомление", "Notice"],
+  "Bron tafsilotlarini ko‘rish": ["Подробнее о брони", "View booking details"],
+  "Tur haqida batafsil": ["Подробнее о туре", "Tour details"],
+  "Parolni tiklash funksiyasi hozircha mavjud emas.": ["Восстановление пароля пока недоступно.", "Password recovery is not available yet."],
+  "Xabarni yopish": ["Закрыть сообщение", "Close message"],
+  "Ro‘yxatdan o‘tish": ["Регистрация", "Register"],
+  "Demo profil topilmadi. ": ["Демопрофиль не найден. ", "No demo profile found. "],
+  "Email demo profildagi manzilga mos emas. ": ["Email не совпадает с демопрофилем. ", "The email does not match the demo profile. "],
+};
+
+// Localizes presentation only; form values, message payloads and FAQ matching stay intact.
+export function customerText(lang: Lang, value: string | undefined): string {
+  if (!value) return "";
+  if (lang === "uz") return value;
+  const translation = copy[value];
+  if (translation) return translation[lang === "ru" ? 0 : 1];
+  const prefix = "Ushbu mavzu bo‘yicha tayyor FAQ javobi:\n";
+  if (value.startsWith(prefix)) {
+    const faq = faqs.find((item) => item.answer === value.slice(prefix.length));
+    const answer = localizedFaqs(lang).find((item) => item.id === faq?.id)?.answer;
+    if (answer) return `${lang === "ru" ? "Готовый ответ FAQ:" : "Prepared FAQ answer:"}\n${answer}`;
+  }
+  return value;
+}

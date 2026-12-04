@@ -1,7 +1,10 @@
+import { FlightsProvider, ServicesProvider } from "@/context/CatalogContext";
 import type { Metadata } from "next";
 
 import Header from "@/features/header/Header";
-import TripBuilderPageContent from "@/features/trip-builder/TripBuilderPageContent";
+import TripBuilderEntry from "@/features/trip-builder/TripBuilderEntry";
+import { HomeFooter } from "@/features/home/EditorialSections";
+import "./trip-builder.css";
 
 export const metadata: Metadata = {
   title: "O‘z sayohatingizni yarating",
@@ -13,11 +16,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TripBuilderPage() {
+export default async function TripBuilderPage({ searchParams }: { searchParams: Promise<{ trip?: string | string[] }> }) {
+  const { trip } = await searchParams;
   return (
-    <>
+    <div className="trip-builder-page">
       <Header />
-      <TripBuilderPageContent />
-    </>
+      <FlightsProvider><ServicesProvider><TripBuilderEntry tripId={typeof trip === "string" ? trip : undefined} /></ServicesProvider></FlightsProvider>
+      <HomeFooter />
+    </div>
   );
 }

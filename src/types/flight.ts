@@ -1,0 +1,20 @@
+export type Flight = {
+  id: string;
+  destinationSlug: string;
+  airline: string;
+  airlineLogo: string;
+  flightNumber: string;
+  departureCity: string;
+  departureAirport: string;
+  arrivalCity: string;
+  arrivalAirport: string;
+  departureTime: string;
+  arrivalTime: string;
+  duration: string;
+  price: number;
+  currency: "USD";
+  flightClass: string;
+  stops: number;
+  baggage: string;
+  available: boolean;
+};

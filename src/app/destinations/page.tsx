@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import Header from "@/features/header/Header";
 import DestinationsCatalog from "@/features/destinations/DestinationsCatalog";
+import { HomeFooter } from "@/features/home/EditorialSections";
+import "./destinations.css";
 
 export const metadata: Metadata = {
   title: "Yo‘nalishlar",
@@ -27,9 +29,10 @@ export default async function DestinationsPage({ searchParams }: Props) {
   const { q = "", category = "" } = await searchParams;
 
   return (
-    <>
+    <div className="destinations-page">
       <Header />
       <DestinationsCatalog key={`${q}|${category}`} initialQuery={q} initialCategory={category} />
-    </>
+      <HomeFooter />
+    </div>
   );
 }

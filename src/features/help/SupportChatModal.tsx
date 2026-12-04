@@ -1,9 +1,12 @@
 "use client";
 
+import { customerText } from "@/i18n/customer";
+
 import { useEffect, useRef, useState } from "react";
 import type { Dispatch, FormEvent, KeyboardEvent, RefObject, SetStateAction } from "react";
 import { BookOpenText, Headset, Send, X } from "lucide-react";
 
+import { useLang } from "@/context/LanguageContext";
 import { faqs } from "@/data/faq";
 
 type ChatMessage = {
@@ -50,6 +53,7 @@ function preparedAnswer(text: string) {
 }
 
 export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
+  const lang = useLang();
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{
     id: 0,
     sender: "assistant",
@@ -129,23 +133,23 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6 backdrop-blur-[3px]" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="support-chat-title" aria-describedby="support-chat-description" className="flex h-[630px] w-[500px] flex-col overflow-hidden rounded-2xl border border-[var(--line-gold)] bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
+    <div className="cp-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6 backdrop-blur-[3px]" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="support-chat-title" aria-describedby="support-chat-description" className="cp-dialog cp-panel flex h-[630px] w-[500px] flex-col overflow-hidden rounded-2xl border border-[var(--line-gold)] bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
         <header className="flex shrink-0 items-center gap-3 border-b border-[var(--line-gold)] bg-[var(--surface-highlight)] px-5 py-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--line-gold)] bg-[var(--selected)] text-[var(--accent)]"><Headset size={23} /></span>
-          <div className="min-w-0 flex-1"><h2 id="support-chat-title" className="font-serif text-[21px] font-semibold leading-tight">Luxury Trip Support</h2><p className="mt-0.5 text-[14px] text-[var(--accent)]">Demo chat · FAQ yordamchisi</p></div>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Chatni yopish" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--secondary)] transition-colors hover:border-[var(--line-gold)] hover:text-[var(--accent)]"><X size={19} /></button>
+          <div className="min-w-0 flex-1"><h2 id="support-chat-title" className="font-serif text-[21px] font-semibold leading-tight">{customerText(lang, "Luxury Trip Support")}</h2><p className="mt-0.5 text-[14px] text-[var(--accent)]">{customerText(lang, "Demo chat · FAQ yordamchisi")}</p></div>
+          <button type="button" onClick={() => setOpen(false)} aria-label={customerText(lang, "Chatni yopish")} className="cp-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--secondary)] transition-colors hover:border-[var(--line-gold)] hover:text-[var(--accent)]"><X size={19} /></button>
         </header>
 
-        <p id="support-chat-description" className="shrink-0 border-b border-[var(--line-soft)] bg-[var(--surface)] px-5 py-2 text-center text-[13px] leading-4 text-[var(--muted)]">Namoyish chati: javoblar oldindan tayyorlangan FAQ ma’lumotlaridan olinadi. Haqiqiy operator ulanmagan.</p>
+        <p id="support-chat-description" className="shrink-0 border-b border-[var(--line-soft)] bg-[var(--surface)] px-5 py-2 text-center text-[13px] leading-4 text-[var(--muted)]">{customerText(lang, "Namoyish chati: javoblar oldindan tayyorlangan FAQ ma’lumotlaridan olinadi. Haqiqiy operator ulanmagan.")}</p>
 
-        <div ref={messagesRef} role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat xabarlari" className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[var(--surface)] px-5 py-5">
+        <div ref={messagesRef} role="log" aria-live="polite" aria-relevant="additions" aria-label={customerText(lang, "Chat xabarlari")} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[var(--surface)] px-5 py-5">
           {messages.map((message) => (
             <div key={message.id} className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}>
               <div className="max-w-[82%]">
-                <p className={`mb-1 px-1 text-[12px] ${message.sender === "user" ? "text-right text-[var(--muted)]" : "text-[var(--accent)]"}`}>{message.sender === "user" ? "Siz" : "FAQ yordamchisi"}</p>
+                <p className={`mb-1 px-1 text-[12px] ${message.sender === "user" ? "text-right text-[var(--muted)]" : "text-[var(--accent)]"}`}>{customerText(lang, message.sender === "user" ? "Siz" : "FAQ yordamchisi")}</p>
                 <div className={`rounded-2xl border px-3.5 py-2.5 text-[15px] leading-5 shadow-sm ${message.sender === "user" ? "rounded-br-sm border-[#1F7071] bg-[#1F7071] text-[#FFFFFF]" : "rounded-bl-sm border-[var(--line)] bg-[var(--surface-highlight)] text-[var(--foreground)]"}`}>
-                  <p className="whitespace-pre-wrap break-words">{message.text}</p>
+                  <p className="whitespace-pre-wrap break-words">{message.sender === "user" ? message.text : customerText(lang, message.text)}</p>
                 </div>
                 <time className={`mt-1 block px-1 text-[12px] text-[var(--muted)] ${message.sender === "user" ? "text-right" : ""}`}>{message.time}</time>
               </div>
@@ -154,14 +158,14 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
         </div>
 
         <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[13px] text-[var(--muted)]"><BookOpenText size={14} className="text-[var(--accent)]" />Tezkor savollar</p>
-          <div className="flex gap-2">{quickQuestions.map((question) => <button key={question.label} type="button" onClick={() => addMessage(question.label)} className="rounded-full border border-[var(--line-gold)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--accent)] transition-colors hover:bg-[var(--selected)]">{question.label}</button>)}</div>
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] text-[var(--muted)]"><BookOpenText size={14} className="text-[var(--accent)]" />{customerText(lang, "Tezkor savollar")}</p>
+          <div className="flex gap-2">{quickQuestions.map((question) => <button key={customerText(lang, question.label)} type="button" onClick={() => addMessage(question.label)} className="cp-action rounded-full border border-[var(--line-gold)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--accent)] transition-colors hover:bg-[var(--selected)]">{customerText(lang, question.label)}</button>)}</div>
         </div>
 
         <form onSubmit={submitMessage} className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
-          <label htmlFor="support-chat-message" className="sr-only">Xabaringiz</label>
-          <div className="flex items-end gap-2"><textarea ref={composerRef} id="support-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Xabaringizni yozing..." rows={2} className="max-h-24 min-h-[54px] min-w-0 flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)] focus:border-[var(--line-gold)]" /><button type="submit" disabled={!draft.trim()} aria-label="Xabarni yuborish" className="gold-button flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-black disabled:opacity-40"><Send size={19} /></button></div>
-          <p className="mt-1.5 text-[12px] text-[var(--muted)]">Enter — yuborish · Shift + Enter — yangi qator</p>
+          <label htmlFor="support-chat-message" className="sr-only">{customerText(lang, "Xabaringiz")}</label>
+          <div className="flex items-end gap-2"><textarea ref={composerRef} id="support-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder={customerText(lang, "Xabaringizni yozing...")} rows={2} className="cp-input max-h-24 min-h-[54px] min-w-0 flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)] focus:border-[var(--line-gold)]" /><button type="submit" disabled={!draft.trim()} aria-label={customerText(lang, "Xabarni yuborish")} className="cp-action gold-button flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-black disabled:opacity-40"><Send size={19} /></button></div>
+          <p className="mt-1.5 text-[12px] text-[var(--muted)]">{customerText(lang, "Enter — yuborish · Shift + Enter — yangi qator")}</p>
         </form>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import HelpPageContent from "@/features/help/HelpPageContent";
 
 export const metadata: Metadata = {
@@ -21,9 +21,8 @@ export const metadata: Metadata = {
 
 export default function HelpPage() {
   return (
-    <>
-      <Header />
+    <CustomerShell section="help">
       <HelpPageContent />
-    </>
+    </CustomerShell>
   );
 }

@@ -1,67 +1,11 @@
-import { getTour, tours } from "@/data/tours";
-import { DemoActivity, DemoFlight, DemoStay, DemoTransport } from "@/types/trip";
+import { getTour } from "@/data/tours";
+import { DemoActivity, DemoStay, DemoTransport } from "@/types/trip";
 
 export const departureCities = [
-  { id: "tashkent", name: "Toshkent" },
-  { id: "samarkand", name: "Samarqand" },
-  { id: "bukhara", name: "Buxoro" },
+  { id: "tashkent", name: "Toshkent", airport: "TAS" },
+  { id: "samarkand", name: "Samarqand", airport: "SKD" },
+  { id: "bukhara", name: "Buxoro", airport: "BHK" },
 ];
-
-const flightHours: Record<string, [string, string]> = {
-  "dubai-detail-page": ["4 soat 25 daqiqa", "7 soat 10 daqiqa"],
-  "istanbul-detail-page": ["4 soat 50 daqiqa", "8 soat 15 daqiqa"],
-  "bali-detail-page": ["11 soat 40 daqiqa", "16 soat 20 daqiqa"],
-  "santorini-detail-page": ["7 soat 05 daqiqa", "11 soat 30 daqiqa"],
-  "tayland-detail-page": ["6 soat 45 daqiqa", "10 soat 10 daqiqa"],
-  "maldives-detail-page": ["7 soat 30 daqiqa", "12 soat 05 daqiqa"],
-  "paris-detail-page": ["6 soat 55 daqiqa", "10 soat 40 daqiqa"],
-  "tokyo-detail-page": ["9 soat 15 daqiqa", "14 soat 00 daqiqa"],
-};
-
-export function flightsFor(slug: string): DemoFlight[] {
-  const tour = getTour(slug);
-  if (!tour) return [];
-  const [direct, via] = flightHours[slug] ?? ["6 soat", "10 soat"];
-  const base = Math.round(tour.price * 0.55);
-  return [
-    {
-      id: `${slug}-direct-eco`,
-      airline: "Namuna Air",
-      departTime: "08:40",
-      arriveTime: "13:05",
-      returnDepart: "18:20",
-      returnArrive: "22:45",
-      duration: direct,
-      stops: 0,
-      cabin: "economy",
-      pricePerPerson: base,
-    },
-    {
-      id: `${slug}-via-eco`,
-      airline: "Demo Sky",
-      departTime: "02:15",
-      arriveTime: "12:40",
-      returnDepart: "23:10",
-      returnArrive: "09:20",
-      duration: via,
-      stops: 1,
-      cabin: "economy",
-      pricePerPerson: Math.round(base * 0.78),
-    },
-    {
-      id: `${slug}-direct-biz`,
-      airline: "Olive Route",
-      departTime: "10:30",
-      arriveTime: "14:55",
-      returnDepart: "16:00",
-      returnArrive: "20:25",
-      duration: direct,
-      stops: 0,
-      cabin: "business",
-      pricePerPerson: Math.round(base * 1.7),
-    },
-  ];
-}
 
 export function staysFor(slug: string): DemoStay[] {
   const tour = getTour(slug);
@@ -196,8 +140,4 @@ export function activitiesFor(slug: string): DemoActivity[] {
       image: tour.image,
     },
   ];
-}
-
-export function builderDestinations() {
-  return tours;
 }

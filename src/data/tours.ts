@@ -1,3 +1,4 @@
+// Historical records: local service pricing and auth artwork only. Live catalogs use services/api/tours.
 import { Tour } from "@/types/tour";
 
 export const tours: Tour[] = [

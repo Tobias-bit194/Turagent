@@ -1,6 +1,14 @@
 @import "tailwindcss";
+@import "../features/layout/typography.css";
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
+}
 
 :root {
+  --font-heading: var(--font-playfair), Georgia, serif;
+  --font-body: var(--font-manrope), Arial, sans-serif;
   --background: #121716;
   --foreground: #FFFFFF;
   --gold: #1F7071;
@@ -92,24 +100,24 @@ button:disabled {
 }
 
 .gold-button {
-  background: #1F7071;
+  background-color: #1F7071;
   color: #FFFFFF;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .gold-button:hover:not(:disabled) {
-  background: #174E4F;
+  background-color: #174E4F;
 }
 
 :root[data-theme="light"] .gold-button {
-  background: #1F7071;
+  background-color: #1F7071;
   color: #FFFFFF;
   box-shadow: 0 8px 18px rgba(31, 112, 113, 0.14);
 }
 
 :root[data-theme="light"] .gold-button:hover:not(:disabled) {
-  background: #1A4545;
+  background-color: #1A4545;
 }
 
 .auth-field,

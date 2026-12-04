@@ -1,5 +1,7 @@
 "use client";
 
+import { customerText } from "@/i18n/customer";
+
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -70,7 +72,7 @@ export default function LoginPageContent() {
   const iconClass = "pointer-events-none absolute left-4 top-[17px] text-[var(--accent)]";
 
   return (
-    <main className="grid h-screen grid-cols-2 overflow-hidden">
+    <main className="customer-auth cp-auth grid h-screen grid-cols-2 overflow-hidden">
       <div className="relative h-full overflow-hidden">
         <AuthTravelCarousel />
         <div className="absolute left-8 top-8 z-30 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
@@ -78,7 +80,7 @@ export default function LoginPageContent() {
         </div>
       </div>
 
-      <section className="flex h-full min-h-0 flex-col overflow-y-auto border-l border-[var(--line-soft)] bg-[var(--surface-raised)] px-[clamp(50px,5vw,100px)] py-6 text-[var(--foreground)]">
+      <section className="cp-auth-form flex h-full min-h-0 flex-col overflow-y-auto border-l border-[var(--line-soft)] bg-[var(--surface-raised)] px-[clamp(50px,5vw,100px)] py-6 text-[var(--foreground)]">
         <div className="mx-auto my-auto w-full max-w-[520px] py-4">
           <div className="mb-6 flex items-center justify-between gap-4">
             <h1 className="font-serif text-[clamp(38px,3.1vw,52px)] leading-none tracking-[-0.025em]">
@@ -104,7 +106,7 @@ export default function LoginPageContent() {
                   placeholder="email@namuna.uz"
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? "login-email-error" : undefined}
-                  className={inputClass}
+                  className={`cp-input ${inputClass}`}
                 />
               </div>
               {errors.email && <p id="login-email-error" className="mt-1.5 text-[14px] text-[var(--booking-error)]">{errors.email}</p>}
@@ -122,14 +124,14 @@ export default function LoginPageContent() {
                   placeholder={txt(lang, "Parolingizni kiriting", "Введите пароль", "Enter your password")}
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? "login-password-error" : undefined}
-                  className={`${inputClass} !pr-12`}
+                  className={`cp-input ${`${inputClass} !pr-12`}`}
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? txt(lang, "Parolni yashirish", "Скрыть пароль", "Hide password") : txt(lang, "Parolni ko‘rsatish", "Показать пароль", "Show password")}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((shown) => !shown)}
-                  className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[var(--muted)] hover:text-[var(--accent)]"
+                  className="cp-action absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[var(--muted)] hover:text-[var(--accent)]"
                 >
                   {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>
@@ -144,7 +146,7 @@ export default function LoginPageContent() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(event) => setRememberMe(event.target.checked)}
-                    className="h-4 w-4 accent-[var(--accent)]"
+                    className="cp-checkbox h-4 w-4 accent-[var(--accent)]"
                   />
                   {txt(lang, "Meni eslab qol", "Запомнить меня", "Remember me")}
                 </label>
@@ -155,18 +157,19 @@ export default function LoginPageContent() {
                   onClick={() => setShowRecoveryInfo((shown) => !shown)}
                   aria-expanded={showRecoveryInfo}
                   aria-controls="login-recovery-info"
-                  className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+                  className="cp-action font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
                 >
                   {txt(lang, "Parolni unutdingizmi?", "Забыли пароль?", "Forgot password?")}
                 </button>
                 {showRecoveryInfo && (
-                  <div id="login-recovery-info" role="status" className="absolute right-0 top-full z-30 mt-2 w-[290px] rounded-lg border border-[var(--line-gold)] bg-[var(--surface)] p-3 pr-9 text-[14px] leading-5 text-[var(--foreground)] shadow-xl">
-                    Parolni tiklash funksiyasi hozircha mavjud emas.
+                  <div id="login-recovery-info" role="status" className="cp-panel absolute right-0 top-full z-30 mt-2 w-[290px] rounded-lg border border-[var(--line-gold)] bg-[var(--surface)] p-3 pr-9 text-[14px] leading-5 text-[var(--foreground)] shadow-xl">
+
+                    {customerText(lang, "Parolni tiklash funksiyasi hozircha mavjud emas.")}
                     <button
                       type="button"
-                      aria-label="Xabarni yopish"
+                      aria-label={customerText(lang, "Xabarni yopish")}
                       onClick={() => setShowRecoveryInfo(false)}
-                      className="absolute right-2 top-2 text-[var(--muted)] hover:text-[var(--accent)]"
+                      className="cp-action absolute right-2 top-2 text-[var(--muted)] hover:text-[var(--accent)]"
                     >
                       <X size={16} aria-hidden="true" />
                     </button>
@@ -175,13 +178,13 @@ export default function LoginPageContent() {
               </div>
             </div>
 
-            <button type="submit" className="gold-button flex h-[52px] w-full items-center justify-center gap-2 rounded-lg text-[16px] font-bold text-white">
+            <button type="submit" className="cp-action gold-button flex h-[52px] w-full items-center justify-center gap-2 rounded-lg text-[16px] font-bold text-white">
               {txt(lang, "Kirish", "Войти", "Sign in")} <ArrowRight size={18} aria-hidden="true" />
             </button>
             {loginError && (
               <p role="alert" className="rounded-lg border border-[var(--line-gold)] bg-[var(--surface-highlight)] px-4 py-3 text-[15px] leading-5 text-[var(--foreground)]">
-                {loginError === "missing" ? "Demo profil topilmadi. " : "Email demo profildagi manzilga mos emas. "}
-                {loginError === "missing" && <Link href="/register" className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline">Ro‘yxatdan o‘tish</Link>}
+                {customerText(lang, loginError === "missing" ? "Demo profil topilmadi. " : "Email demo profildagi manzilga mos emas. ")}
+                {loginError === "missing" && <Link href="/register" className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline">{customerText(lang, "Ro‘yxatdan o‘tish")}</Link>}
               </p>
             )}
           </form>

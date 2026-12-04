@@ -1,7 +1,10 @@
+import CustomerShell from "@/features/layout/CustomerShell";
+import ApiFailure from "@/features/catalog/ApiFailure";
+import type { Tour } from "@/types/tour";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getTour } from "@/data/tours";
+import { getTour } from "@/services/api/tours";
 import TourDetail from "@/features/tour-detail/TourDetail";
 
 type Props = {
@@ -12,7 +15,7 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const tour = getTour(slug);
+  const tour = await getTour(slug).catch(() => undefined);
 
   if (!tour) {
     return {
@@ -46,7 +49,9 @@ export default async function DetailPage({
   params,
 }: Props) {
   const { slug } = await params;
-  const tour = getTour(slug);
+  let tour: Tour | undefined;
+  try { tour = await getTour(slug); }
+  catch { return <CustomerShell section="tour-detail"><ApiFailure /></CustomerShell>; }
 
   if (!tour) {
     notFound();

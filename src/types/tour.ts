@@ -1,5 +1,5 @@
 export type Tour = {
-  id: number;
+  id: string | number;
   slug: string;
   name: string;
   country: string;

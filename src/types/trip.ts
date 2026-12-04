@@ -1,3 +1,6 @@
+import type { Tour } from "./tour";
+import type { Flight } from "./flight";
+
 export type Cabin = "economy" | "business";
 export type StayKind = "hotel" | "hostel";
 export type TransportKind = "taxi" | "transfer" | "car" | "other";
@@ -26,6 +29,16 @@ export type DemoStay = {
   amenities: string[];
   pricePerNight: number;
   image: string;
+  source?: "api" | "local";
+  apiId?: string;
+  destinationSlug?: string;
+  legacyIds?: string[];
+  available?: boolean;
+  galleryImages?: string[];
+  capacity?: number;
+  rating?: number;
+  stars?: number;
+  localSupplement?: { area: Copy; description: Copy; amenities: string[] };
 };
 
 export type DemoTransport = {
@@ -35,6 +48,19 @@ export type DemoTransport = {
   description: Copy;
   price: number;
   perDay: boolean;
+  source?: "api" | "local";
+  apiId?: string;
+  destinationSlug?: string;
+  legacyIds?: string[];
+  available?: boolean;
+  priceType?: "per_trip" | "per_day";
+  image?: string;
+  galleryImages?: string[];
+  capacity?: number;
+  luggage?: number;
+  vehicle?: Copy;
+  features?: string[];
+  localSupplement?: { name: Copy; description: Copy };
 };
 
 export type DemoActivity = {
@@ -60,4 +86,31 @@ export type SavedTrip = {
   transportId: string | null;
   activityIds: string[];
   budget: string;
+  updatedAt?: string;
+  snapshot?: TripSnapshot;
+};
+
+export type TripSnapshot = {
+  tour: Tour;
+  flight: Flight;
+  stay: DemoStay | null;
+  transport: DemoTransport | null;
+  activities: DemoActivity[];
+  costs: { flight: number; stay: number; transport: number; activities: number; total: number };
+};
+
+export type TripRequest = {
+  id: string;
+  createdAt: string;
+  destination: string;
+  departDate: string;
+  returnDate: string;
+  travelers: number;
+  flight: string;
+  stay: string;
+  transport: string;
+  activities: string;
+  total: number;
+  status: "pending";
+  trip?: SavedTrip;
 };

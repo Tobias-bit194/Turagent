@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import PaymentsPageContent from "@/features/payments/PaymentsPageContent";
 
 export const metadata: Metadata = {
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function PaymentsPage() {
-  return <><Header /><PaymentsPageContent /></>;
+  return <CustomerShell section="payments"><PaymentsPageContent /></CustomerShell>;
 }

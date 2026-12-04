@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import BookingsPageContent from "@/features/bookings/BookingsPageContent";
 
 export const metadata: Metadata = {
@@ -21,9 +21,8 @@ export const metadata: Metadata = {
 
 export default function BookingsPage() {
   return (
-    <>
-      <Header />
+    <CustomerShell section="bookings">
       <BookingsPageContent />
-    </>
+    </CustomerShell>
   );
 }

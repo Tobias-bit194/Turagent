@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import MessagesPageContent from "@/features/messages/MessagesPageContent";
 
 export const metadata: Metadata = {
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ message?: string | string[] }> }) {
   const { message } = await searchParams;
-  return <><Header /><MessagesPageContent messageId={typeof message === "string" ? message : null} /></>;
+  return <CustomerShell section="messages"><MessagesPageContent messageId={typeof message === "string" ? message : null} /></CustomerShell>;
 }

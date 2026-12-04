@@ -1,0 +1,366 @@
+/* The customer layouts share breakpoints; the desktop composition above 1399px is unchanged.
+   An extra :root specificity keeps these rules independent of route CSS loading order. */
+.header-menu-toggle, .catalog-filter-toggle { display: none; }
+
+@media (max-width: 1399px) {
+  :root body:has(:is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth)) { min-width: 0; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) { --editorial-width: calc(100% - 48px); min-width: 0; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .site-header { height: auto; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-inner { flex-wrap: wrap; min-height: 76px; padding-block: 12px; gap: 12px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-inner > a { order: 1; margin-right: auto; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions { order: 2; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-menu-toggle { order: 3; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; color: var(--accent); background: var(--surface-raised); box-shadow: var(--control-shadow); }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-menu-toggle[aria-expanded="true"] { background: var(--selected); }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation { order: 4; display: none; width: 100%; height: auto; white-space: normal; padding: 10px 0 2px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation[data-open="true"] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation a { min-height: 48px; height: auto; padding: 12px; border-radius: 12px; background: var(--input); font-size: 14px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation a { min-width: 0; overflow-wrap: anywhere; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation a[aria-current="page"] { background: var(--selected); }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation a[aria-current="page"]::after { display: none; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation a svg { display: block; flex-shrink: 0; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header :is(button,a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-profile-popover { max-height: calc(100dvh - 100px); overflow-y: auto; overflow-wrap: anywhere; }
+
+  :root .editorial-home .editorial-search { width: var(--editorial-width); }
+  :root .editorial-home .editorial-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  :root .editorial-home .editorial-destinations { grid-template-columns: 1fr; gap: 24px; }
+  :root .editorial-home .editorial-destination-intro { max-width: 700px; }
+  :root .editorial-home .editorial-destination-grid { grid-template-rows: repeat(2,minmax(190px,20vw)); }
+  :root .editorial-home .editorial-offer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .editorial-home .editorial-offer-item { height: 280px; }
+  :root .editorial-home .editorial-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+  :root .destinations-page .catalog-search { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .destinations-page .catalog-submit { grid-column: 1 / -1; min-height: 48px; }
+  :root .destinations-page .catalog-layout { grid-template-columns: 240px minmax(0,1fr); gap: 20px; }
+  :root .special-offers-page .offers-side-grid .catalog-card-list .catalog-card-link { flex-direction: column; }
+  :root .special-offers-page .offers-side-grid .catalog-card-list .catalog-card-photo { width: 100%; min-width: 0; max-width: none; min-height: 0; height: 170px; }
+  :root .special-offers-page .offers-side-grid .catalog-card-list .catalog-card-favorite { left: auto; right: 14px; }
+  :root .special-offers-page .offers-side-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  :root .special-offers-page .offers-featured-grid.offers-with-side { grid-template-columns: 1fr; }
+  :root .special-offers-page .offers-featured-photo { height: 300px; }
+  :root .special-offers-page .offers-carousel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .trip-builder-page .tb-stepper { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  :root .trip-builder-page .tb-layout { grid-template-columns: minmax(0,1fr) 300px; gap: 20px; }
+  :root .trip-builder-page .tb-choice-grid:has([data-kind="destination"]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .trip-builder-page .tb-flight-route { grid-template-columns: minmax(0,1fr) minmax(80px,1fr) minmax(0,1fr); gap: 12px; }
+  :root .trip-builder-page .tb-flight-price { grid-column: 1 / -1; text-align: left; }
+
+  :root .customer-page .cp-bookings-layout { grid-template-columns: minmax(0,1fr) 280px; gap: 20px; }
+  :root .customer-page .cp-booking-card { grid-template-columns: 130px minmax(0,1fr); }
+  :root .customer-page .cp-booking-card > div:last-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  :root .customer-page .cp-booking-card > div:last-child > * { margin: 0; }
+  :root .customer-page .cp-payments-layout { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-payments-layout > aside:last-child { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .customer-page .cp-messages-layout { grid-template-columns: 190px minmax(0,1fr); }
+  :root .customer-page .cp-messages-layout > aside:last-child { grid-column: 2; position: static; max-height: none; }
+  :root .customer-page .cp-personal-form { grid-template-columns: 140px minmax(0,1fr); gap: 20px; }
+  :root .customer-page .cp-personal-form label.rounded-full { width: 130px; height: 130px; }
+  :root .customer-auth .cp-auth-form { padding-inline: 32px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide > .z-10 { padding-inline: 32px; }
+  :root .customer-auth .cp-auth-carousel > .z-20 { padding-inline: 32px; flex-wrap: wrap; gap: 16px; }
+}
+
+@media (max-width: 1050px) {
+  :root .editorial-home .editorial-search-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .editorial-home .editorial-results-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .editorial-home .editorial-trip-route { display: none; }
+  :root .editorial-home .editorial-trip-copy { max-width: 85%; }
+  :root .customer-page :is(.cp-bookings-layout,.cp-favorites-layout,.cp-checkout-layout,.cp-custom-layout,.cp-detail-layout) { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  :root .customer-page :is(.cp-booking-summary,.cp-custom-summary,.cp-tour-summary) { position: static; max-height: none; overflow: visible; }
+  :root .customer-page :is(.cp-bookings-layout,.cp-favorites-layout) > aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 20px; }
+  :root .customer-page :is(.cp-bookings-layout,.cp-favorites-layout) > aside > * { margin: 0; }
+  :root .customer-page .cp-help-tools > section { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .customer-page .cp-profile-layout { grid-template-columns: 190px minmax(0,1fr); gap: 20px; }
+  :root .customer-page .cp-personal-form { grid-template-columns: 1fr; }
+  :root .customer-page .cp-profile-layout > aside:last-child { grid-template-columns: 1fr; }
+  :root .trip-builder-page .tb-layout { grid-template-columns: minmax(0,1fr); }
+  :root .trip-builder-page .tb-estimate { position: static; max-height: none; overflow: visible; }
+  :root .trip-builder-page .tb-flight-price { grid-column: auto; text-align: right; }
+  :root .trip-builder-page .tb-flight-route { grid-template-columns: minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1fr) auto; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; }
+}
+
+@media (max-width: 900px) {
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-profile-toggle > span { display: none; }
+  :root .editorial-home .editorial-hero { min-height: 480px; }
+  :root .editorial-home .editorial-hero-copy h1 { font-size: 52px; }
+  :root .editorial-home .editorial-destination-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: 300px 230px 230px; }
+  :root .editorial-home .editorial-destination-grid > :first-child { grid-column: 1 / -1; grid-row: auto; }
+  :root .editorial-home .editorial-closing-banner { align-items: flex-start; flex-direction: column; gap: 24px; }
+  :root .destinations-page .catalog-hero-content { flex-direction: column; align-items: flex-start; gap: 24px; }
+  :root .destinations-page .catalog-hero-count { padding: 14px 18px; }
+  :root .destinations-page .catalog-layout { grid-template-columns: minmax(0,1fr); }
+  :root .destinations-page .catalog-filter-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 18px; background: var(--surface-raised); color: var(--accent); border-radius: 14px; box-shadow: var(--control-shadow); }
+  :root .destinations-page .catalog-filter-toggle[aria-expanded="true"] { background: var(--selected); }
+  :root .destinations-page .catalog-filters { display: none; }
+  :root .destinations-page .catalog-filters[data-open="true"] { display: block; }
+  :root .destinations-page .catalog-check-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .special-offers-page .offers-hero-content { flex-direction: column; align-items: flex-start; gap: 24px; }
+  :root .special-offers-page .offers-info-panel { flex: auto; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 18px; gap: 16px; }
+  :root .special-offers-page .offers-info-panel > div { align-items: flex-start; }
+  :root .special-offers-page .offers-builder { flex-direction: column; align-items: flex-start; gap: 24px; }
+  :root .special-offers-page .offers-builder-copy { max-width: 90%; }
+  :root .customer-page .cp-messages-layout { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-messages-layout > aside:first-child { display: flex; flex-wrap: wrap; gap: 8px; }
+  :root .customer-page .cp-messages-layout > aside:first-child button { width: auto; }
+  :root .customer-page .cp-messages-layout > aside:last-child { grid-column: auto; scroll-margin-top: 16px; }
+  :root .customer-page .cp-help-layout { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-help-layout nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  :root .customer-page .cp-help-layout nav button { width: auto; }
+  :root .customer-page .cp-help-layout > aside:last-child { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-profile-layout { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-profile-layout > aside:first-child { position: static; }
+  :root .customer-page .cp-profile-layout nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  :root .customer-page .cp-profile-layout nav a { margin: 0; }
+  :root .customer-page .cp-profile-layout > aside:last-child { grid-column: auto; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root .customer-page .cp-personal-form { grid-template-columns: 150px minmax(0,1fr); }
+  :root .customer-auth.cp-auth { height: auto; min-height: 100dvh; grid-template-columns: minmax(0,1fr); overflow: visible; }
+  :root .customer-auth.cp-auth > div:first-child { height: 340px; }
+  :root .customer-auth .cp-auth-carousel { min-height: 0; height: 100%; }
+  :root .customer-auth .cp-auth-form { height: auto; min-height: 0; overflow: visible; padding: 28px 24px; }
+  :root .customer-auth .cp-auth-form > div { margin-block: 0; padding-block: 0; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide > .z-10 { bottom: 90px; padding-inline: 24px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide h2 { font-size: 42px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide p:last-child { display: none; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide .h-px { display: none; }
+  :root .customer-auth .cp-auth-carousel > .z-20 { bottom: 20px; padding-inline: 24px; }
+  :root .customer-auth.cp-auth > div:first-child > .absolute { left: 24px; top: 20px; }
+}
+
+@media (max-width: 640px) {
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) { --editorial-width: calc(100% - 32px); }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-inner { width: var(--editorial-width); gap: 10px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-menu-toggle { order: 2; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions { order: 3; justify-content: space-between; gap: 10px; width: 100%; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions > .relative { position: static; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions button { min-width: 44px; min-height: 44px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions :is(.header-search-popover,.header-profile-popover,#header-notifications,[role="listbox"]) { position: absolute; top: calc(100% + 8px); right: 16px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 152px); overflow-y: auto; z-index: 50; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions [role="listbox"] { right: auto; left: 16px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-actions .header-search-popover { left: 16px; width: auto; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header .header-navigation[data-open="true"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header :is(.brand-logo-dark,.brand-logo-light) { height: 44px; }
+
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) :is(input:not([type="checkbox"]):not([type="range"]),select,textarea), :root .customer-auth :is(input,select,textarea) { min-width: 0; max-width: 100%; font-size: 16px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) :is(button,.gold-button,.editorial-button,.offers-button) { touch-action: manipulation; }
+  :root .customer-page :is(.cp-action,.gold-button) { max-width: 100%; min-height: 44px; height: auto; white-space: normal; }
+  :root .customer-page :is(.cp-panel,.cp-inset,.cp-dialog) { min-width: 0; }
+  :root .customer-page :is(h1,h2,h3,p,dd,button,a) { overflow-wrap: anywhere; }
+  :root .customer-page .cp-main { padding-bottom: 32px; }
+  :root .customer-page .cp-hero, :root .customer-page.cp-tour-detail .cp-hero { min-height: 0; }
+  :root .customer-page .cp-hero .cp-hero-inner, :root .customer-page .cp-hero > .cp-wrap { min-height: 0; height: auto; flex-wrap: wrap; gap: 16px; padding-block: 28px; }
+  :root .customer-page .cp-hero h1, :root .customer-page .cp-hero h1 span { font-size: clamp(32px,9vw,44px); }
+  :root .customer-page .cp-hero p { font-size: 15px; }
+  :root .customer-page .cp-hero [class*="tracking"] { letter-spacing: .15em; font-size: 11px; }
+  :root .customer-page .cp-hero > [class*="-hero-shade"], :root .customer-page .cp-hero > .bg-gradient-to-r { background: linear-gradient(90deg,rgb(var(--photo-shade) / .88),rgb(var(--photo-shade) / .5)); }
+
+  :root .editorial-home .editorial-hero { min-height: 0; }
+  :root .editorial-home .editorial-hero-copy { padding: 44px 0 76px; }
+  :root .editorial-home .editorial-hero-copy h1 { font-size: clamp(36px,10vw,52px); margin-top: 14px; }
+  :root .editorial-home .editorial-hero-description { font-size: 16px; }
+  :root .editorial-home .editorial-hero-shade { background: linear-gradient(90deg,rgb(var(--photo-shade) / .86),rgb(var(--photo-shade) / .42)),linear-gradient(0deg,rgb(var(--photo-shade) / .3),transparent); }
+  :root .editorial-home .editorial-search { padding: 12px; border-radius: 20px; margin-top: -32px; }
+  :root .editorial-home .editorial-search-row { grid-template-columns: minmax(0,1fr); }
+  :root .editorial-home .editorial-search-field { min-height: 64px; }
+  :root .editorial-home .editorial-search-submit { min-height: 48px; }
+  :root .editorial-home .editorial-category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  :root .editorial-home .editorial-category { min-height: 94px; }
+  :root .editorial-home .editorial-categories { padding-block: 24px 36px; }
+  :root .editorial-home .editorial-destinations, :root .editorial-home .editorial-offers { padding-bottom: 36px; }
+  :root .editorial-home .editorial-destination-grid { grid-template-columns: minmax(0,1fr); grid-template-rows: none; grid-auto-rows: 250px; }
+  :root .editorial-home .editorial-destination-grid > :first-child { grid-column: auto; }
+  :root .editorial-home .editorial-tour-card .group > div:last-child { padding: 18px; flex-wrap: wrap; }
+  :root .editorial-home .editorial-trip-promo { margin-bottom: 36px; padding: 28px 24px; min-height: 0; }
+  :root .editorial-home .editorial-trip-copy { max-width: 100%; }
+  :root .editorial-home .editorial-trip-promo::before, :root .editorial-home .editorial-closing-banner::before { background: linear-gradient(90deg,rgb(var(--photo-shade) / .9),rgb(var(--photo-shade) / .55)); }
+  :root .editorial-home .editorial-offers-heading { align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+  :root .editorial-home .editorial-offers-heading > div:last-child { flex-wrap: wrap; gap: 10px; }
+  :root .editorial-home :is(.editorial-offer-grid,.editorial-results-grid,.editorial-feature-grid) { grid-template-columns: minmax(0,1fr); }
+  :root .editorial-home .editorial-offer-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,86%); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 12px; }
+  :root .editorial-home .editorial-offer-grid > * { scroll-snap-align: start; }
+  :root .editorial-home .editorial-offer-promo > div:last-child { padding: 28px 24px; }
+  :root .editorial-home .editorial-offer-promo h3 { font-size: 30px; }
+  :root .editorial-home .editorial-closing-banner { padding: 28px 24px; }
+  :root .editorial-home .editorial-arrow { width: 44px; height: 44px; }
+  :root .editorial-home .editorial-tour-card .group > button { width: 44px; height: 44px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer { padding-top: 32px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer-bottom { align-items: flex-start; flex-direction: column; gap: 16px; }
+  :root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer-grid > div:has(h3) > a { min-height: 44px; padding-block: 11px; }
+
+  :root .destinations-page .catalog-hero-content { padding: 28px 0 56px; }
+  :root .destinations-page .catalog-hero h1, :root .special-offers-page .offers-hero h1 { font-size: clamp(34px,9vw,48px); }
+  :root .destinations-page .catalog-hero-description, :root .special-offers-page .offers-hero-description { font-size: 16px; }
+  :root .destinations-page .catalog-container { padding-bottom: 36px; }
+  :root .destinations-page .catalog-search { grid-template-columns: minmax(0,1fr); }
+  :root .destinations-page .catalog-check-options { grid-template-columns: minmax(0,1fr); }
+  :root .destinations-page .catalog-check { min-height: 44px; }
+  :root .destinations-page .catalog-search-field { min-height: 64px; }
+  :root .destinations-page .catalog-results-controls, :root .destinations-page .catalog-sort { width: 100%; }
+  :root .destinations-page .catalog-sort select { flex: 1; max-width: 100%; }
+  :root .destinations-page .catalog-tours-grid { grid-template-columns: minmax(0,1fr); }
+  :root .destinations-page .catalog-page-size { width: 100%; margin: 12px 0 0; }
+  :root .destinations-page :is(.catalog-page-button,.catalog-view-button) { min-height: 44px; }
+  :root .destinations-page .catalog-empty { padding: 28px 20px; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-link { flex-direction: column; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-photo { width: 100%; max-width: none; min-width: 0; min-height: 0; height: 210px; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-info { padding: 20px; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-list .catalog-card-favorite { right: 14px; left: auto; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-favorite { width: 44px; height: 44px; }
+  :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card-photo { height: 210px; }
+
+  :root .special-offers-page .offers-hero-content { padding: 28px 0; }
+  :root .special-offers-page .offers-info-panel { grid-template-columns: minmax(0,1fr); }
+  :root .special-offers-page .offers-container { padding-block: 24px 36px; }
+  :root .special-offers-page .offers-builder { padding: 24px; }
+  :root .special-offers-page .offers-builder-copy { max-width: 100%; gap: 12px; }
+  :root .special-offers-page .offers-builder h2 { font-size: 28px; }
+  :root .special-offers-page .offers-builder-photo { inset: 0; opacity: .12; }
+  :root .special-offers-page .offers-builder-photo::after { background: linear-gradient(90deg,var(--surface),transparent); }
+  :root .special-offers-page .offers-sort, :root .special-offers-page .offers-sort select { width: 100%; max-width: 100%; }
+  :root .special-offers-page :is(.offers-side-grid,.offers-carousel) { grid-template-columns: minmax(0,1fr); }
+  :root .special-offers-page .offers-carousel { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,86%); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 12px; }
+  :root .special-offers-page .offers-carousel > * { scroll-snap-align: start; }
+  :root .special-offers-page .offers-featured-grid:not(.offers-with-side) .offers-featured { grid-template-columns: minmax(0,1fr); }
+  :root .special-offers-page .offers-featured-grid:not(.offers-with-side) .offers-featured-photo { height: 230px; min-height: 0; }
+  :root .special-offers-page .offers-featured-photo { height: 230px; }
+  :root .special-offers-page .offers-featured-info { padding: 22px; }
+  :root .special-offers-page .offers-featured h2 { font-size: 32px; }
+  :root .special-offers-page .offers-filters { flex-basis: 100%; gap: 8px; }
+  :root .special-offers-page .offers-filter { padding: 10px 12px; }
+  :root .special-offers-page .offers-carousel-controls { flex-wrap: wrap; }
+  :root .special-offers-page .offers-arrow, :root .special-offers-page .offers-favorite { width: 44px; height: 44px; }
+  :root .special-offers-page .offers-dream-copy { padding: 28px 24px; }
+  :root .special-offers-page .offers-dream h2 { font-size: 30px; }
+
+  :root .trip-builder-page .tb-hero-content { padding-block: 28px; }
+  :root .trip-builder-page .tb-title { font-size: 34px; }
+  :root .trip-builder-page .tb-container { padding-block: 20px 36px; }
+  :root .trip-builder-page .tb-step-content { scroll-margin-top: 16px; }
+  :root .trip-builder-page .tb-stepper { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 8px; }
+  :root .trip-builder-page .tb-step-button { gap: 8px; padding: 10px 8px; }
+  :root .trip-builder-page .tb-step-label { font-size: 13px; }
+  :root .trip-builder-page .tb-step-icon { flex-basis: 28px; height: 28px; }
+  :root .trip-builder-page .tb-step-icon svg { width: 17px; }
+  :root .trip-builder-page .tb-fields, :root .trip-builder-page .tb-choice-grid, :root .trip-builder-page .tb-choice-grid:has([data-kind="destination"]) { grid-template-columns: minmax(0,1fr); }
+  :root .trip-builder-page .tb-fields { padding: 18px; }
+  :root .trip-builder-page .tb-choice[data-kind="destination"] .tb-choice-photo { height: 160px; }
+  :root .trip-builder-page .tb-flight-header { flex-wrap: wrap; }
+  :root .trip-builder-page .tb-flight-route { grid-template-columns: minmax(0,1fr) minmax(70px,1fr) minmax(0,1fr); gap: 8px; }
+  :root .trip-builder-page .tb-flight-route > div > strong { font-size: 23px; }
+  :root .trip-builder-page .tb-flight-route span { font-size: 12px; overflow-wrap: anywhere; }
+  :root .trip-builder-page .tb-flight-price { grid-column: 1 / -1; text-align: left; padding-top: 12px; }
+  :root .trip-builder-page .tb-choice[data-kind="flight"] { padding: 18px; }
+  :root .trip-builder-page .tb-travelers button { width: 44px; height: 44px; }
+  :root .trip-builder-page .tb-navigation { padding: 16px; }
+  :root .trip-builder-page .tb-navigation :is(button,a) { width: 100%; }
+  :root .trip-builder-page .tb-estimate { padding: 22px; }
+  :root .trip-builder-page .tb-summary-row { flex-wrap: wrap; padding: 14px; }
+  :root .trip-builder-page .tb-summary-row > div { flex-basis: calc(100% - 52px); }
+  :root .trip-builder-page .tb-saved-trip { flex-wrap: wrap; }
+
+  :root .customer-page :is(.cp-bookings-layout,.cp-favorites-layout) > aside, :root .customer-page .cp-payments-layout > aside:last-child, :root .customer-page .cp-profile-layout > aside:last-child { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-booking-card { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  :root .customer-page .cp-booking-card > div:first-child { height: 190px; min-height: 0; }
+  :root .customer-page .cp-booking-card > div:nth-child(2) { padding: 8px; }
+  :root .customer-page .cp-booking-card h2 { font-size: 27px; }
+  :root .customer-page .cp-booking-card > div:last-child { flex-direction: column; align-items: stretch; text-align: left; }
+  :root .customer-page .cp-booking-card > div:last-child a { width: 100%; justify-content: center; }
+  :root .customer-page .cp-booking-stats { padding: 16px; }
+  :root .customer-page .cp-favorite-grid { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page.cp-favorites main > .cp-wrap > div:first-child > label { width: 100%; }
+  :root .customer-page.cp-favorites main > .cp-wrap > div:first-child select { width: 100%; }
+  :root .customer-page .cp-help-tools > form { flex-wrap: wrap; padding: 14px; }
+  :root .customer-page .cp-help-tools > form > div { flex-basis: 100%; }
+  :root .customer-page .cp-help-tools > form input { flex-basis: calc(100% - 40px); }
+  :root .customer-page .cp-help-tools > form button { width: 100%; }
+  :root .customer-page .cp-help-tools > section { grid-template-columns: minmax(0,1fr); padding: 14px; }
+  :root .customer-page .cp-help-layout #support-form { padding: 20px; }
+  :root .customer-page #support-form .grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page #support-form .cp-inset { min-height: 48px; height: auto; }
+  :root .customer-page .cp-faq > button { padding: 16px; text-align: left; }
+  :root .customer-page .help-answer p { padding: 16px; }
+  :root .customer-page .cp-checkout-layout .grid-cols-2, :root .customer-page .cp-checkout-layout [class*="grid-cols-3"], :root .customer-page .cp-custom-layout .grid-cols-2, :root .customer-page .cp-custom-layout .grid-cols-3, :root .customer-page .cp-detail-layout .grid-cols-3 { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-checkout-layout :is(.cp-panel,.cp-booking-summary .cp-panel) { padding: 20px; }
+  :root .customer-page .cp-booking-summary > .cp-panel:first-child { height: auto; min-height: 140px; padding: 0; }
+  :root .customer-page .cp-booking-summary > .cp-panel:first-child > div:last-child { padding-block: 16px; }
+  :root .customer-page .cp-checkout-layout .cp-panel > div:first-child { flex-wrap: wrap; gap: 12px; }
+  :root .customer-page .cp-checkout-layout dl > div { flex-wrap: wrap; gap: 6px 16px; }
+  :root .customer-page .cp-checkout-layout dl dd { max-width: 100%; }
+  :root .customer-page .cp-checkout-layout { scroll-margin-top: 16px; }
+  :root .customer-page .cp-booking-steps { grid-template-columns: minmax(0,1fr); gap: 4px; padding: 8px; margin-block: 20px; }
+  :root .customer-page .cp-booking-steps li { padding: 10px; }
+  :root .customer-page .cp-booking-steps small { font-size: 13px; }
+  :root .customer-page .cp-custom-layout section { padding: 20px; }
+  :root .customer-page .cp-custom-layout .cp-inset { flex-wrap: wrap; gap: 12px; }
+  :root .customer-page.cp-custom-tour article > div:first-child { flex-wrap: wrap; }
+  :root .customer-page.cp-custom-tour article p.flex { flex-wrap: wrap; }
+  :root .customer-page .cp-custom-summary { padding: 20px; }
+  :root .customer-page .cp-gallery-photo { height: 240px; }
+  :root .customer-page .cp-detail-layout [role="tabpanel"] > section { padding: 18px; }
+  :root .customer-page .cp-detail-layout [role="tablist"] button { padding-inline: 12px; }
+  :root .customer-page.cp-tour-detail .cp-hero-inner > div:first-child { padding-top: 30px; padding-right: 0; }
+  :root .customer-page.cp-tour-detail .cp-hero-inner > button { top: 12px; }
+  :root .customer-page .cp-tour-summary { padding: 22px; }
+  :root .customer-page .cp-payments-layout > section { padding: 16px; }
+  :root .customer-page .cp-payments-layout > section > div:first-child > label { width: 100%; }
+  :root .customer-page .cp-payments-layout > section > .cp-transaction-grid { display: none; }
+  :root .customer-page .cp-payments-layout .cp-payment-row { grid-template-columns: 64px minmax(0,1fr); gap: 14px 12px; padding: 14px; }
+  :root .customer-page .cp-payment-row > a { height: 64px; }
+  :root .customer-page .cp-payment-row > div:nth-child(3) { grid-column: 1 / -1; }
+  :root .customer-page .cp-payment-row > span { grid-column: 1 / -1; }
+  :root .customer-page .cp-payment-row > button { grid-column: 1 / -1; }
+  :root .customer-page .cp-messages-layout > section > div:first-child > label { flex-basis: 100%; }
+  :root .customer-page .cp-messages-layout > section > div:first-child > button { width: 100%; justify-content: center; }
+  :root .customer-page .cp-messages-layout > aside:last-child > div:last-child > .flex { flex-wrap: wrap; }
+  :root .customer-page .cp-message { padding: 14px; }
+  :root .customer-page .cp-message > button > span:first-child { width: 52px; height: 52px; }
+  :root .customer-page .cp-message > div:last-child { right: 8px; }
+  :root .customer-page .cp-message > div:last-child button { min-width: 44px; }
+  :root .customer-page .cp-profile-layout > div > section { padding: 20px; }
+  :root .customer-page .cp-profile-layout > div > .grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-personal-form { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-personal-form form { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-personal-form form > .col-span-2 { grid-column: auto; }
+  :root .customer-page .cp-personal-form form > div:last-child > div { flex-wrap: wrap; justify-content: flex-start; }
+  :root .customer-page .cp-backdrop { padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
+  :root .customer-page .cp-dialog { width: 100%; max-height: calc(100dvh - 32px); border-radius: 20px; }
+  :root .customer-page .cp-dialog .grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+  :root .customer-page .cp-dialog > header { padding-inline: 16px; }
+  :root .customer-page .cp-dialog > .flex:last-child { flex-wrap: wrap; }
+  :root .customer-page button.cp-action:has(> svg:only-child) { min-width: 44px; padding: 10px; flex-shrink: 0; }
+  :root .customer-page .cp-dialog [role="log"] { min-height: 100px; padding: 16px; }
+  :root .customer-page .cp-dialog > .shrink-0 > .flex { flex-wrap: wrap; }
+  :root .customer-page .cp-dialog form { padding-inline: 16px; }
+  :root .customer-page .cp-dialog textarea { min-height: 54px; }
+  :root .customer-page .cp-main > section.cp-panel { width: var(--editorial-width); padding: 28px 20px; margin-top: 28px; }
+
+  :root .customer-auth.cp-auth > div:first-child { height: 280px; }
+  :root .customer-auth.cp-auth > div:first-child > .absolute { left: 16px; top: 16px; }
+  :root .customer-auth :is(.brand-logo-dark,.brand-logo-light) { height: 44px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide > .z-10 { padding-inline: 16px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide h2 { font-size: 36px; }
+  :root .customer-auth .cp-auth-carousel .auth-carousel-slide p:first-child { font-size: 11px; letter-spacing: .14em; margin-bottom: 12px; }
+  :root .customer-auth .cp-auth-carousel > .z-20 { padding-inline: 16px; gap: 8px; }
+  :root .customer-auth .cp-auth-carousel > .z-20 > div:first-child { gap: 0; }
+  :root .customer-auth .cp-auth-carousel > .z-20 > div:last-child { gap: 8px; }
+  :root .customer-auth .cp-auth-carousel button[aria-current] { width: 26px; }
+  :root .customer-auth .cp-auth-carousel > .z-20 > div:first-child button { position: relative; width: 20px; height: 44px; border-radius: 0; background: transparent; }
+  :root .customer-auth .cp-auth-carousel > .z-20 > div:first-child button::after { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--on-photo-muted); left: 7px; top: 19px; }
+  :root .customer-auth .cp-auth-carousel > .z-20 > div:first-child button[aria-current="true"]::after { background: var(--photo-accent); width: 12px; left: 4px; border-radius: 4px; }
+  :root .customer-auth .cp-auth-form { padding: 28px 20px; }
+  :root .customer-auth .cp-auth-form > div > div:first-child { flex-wrap: wrap; }
+  :root .customer-auth .cp-auth-form h1 { font-size: 34px; }
+  :root .customer-auth .cp-auth-form form > .grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+  :root .customer-auth .cp-auth-form form > .flex { flex-wrap: wrap; }
+  :root .customer-auth .cp-auth-form form > .flex { position: relative; }
+  :root .customer-auth .cp-auth-form form > .flex > .relative { position: static; }
+  :root .customer-auth #login-recovery-info { left: 0; right: 0; width: auto; padding-right: 56px; }
+  :root .customer-auth #login-recovery-info > button { display: grid; place-items: center; width: 44px; right: 4px; top: 4px; }
+  :root .customer-auth .cp-auth-form button { min-height: 44px; }
+}
+
+@media (hover: none) {
+  :root .editorial-home .editorial-category:hover, :root .editorial-home .editorial-feature-grid a:hover, :root .editorial-home .editorial-arrow:hover { transform: none; }
+  :root .editorial-home .editorial-tour-card:hover .editorial-tour-photo, :root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card:hover .catalog-card-photo img, :root .special-offers-page .offers-featured:hover .offers-featured-photo img, :root .trip-builder-page .tb-choice:hover .tb-choice-photo > img { transform: none; }
+}

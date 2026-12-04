@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore } from "react";
-import { tours } from "@/data/tours";
+
 
 const STORAGE_KEY = "luxury-travel-favorites";
-const validSlugs = new Set(tours.map((tour) => tour.slug));
+
 const serverSlugs: string[] = [];
 const listeners = new Set<() => void>();
 let currentSlugs: string[] | null = null;
@@ -22,7 +22,7 @@ function readFavorites(): string[] {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
     if (!Array.isArray(stored)) return [];
-    return [...new Set(stored.filter((slug): slug is string => typeof slug === "string" && validSlugs.has(slug)))];
+    return [...new Set(stored.filter((slug): slug is string => typeof slug === "string" && Boolean(slug.trim())))];
   } catch {
     return [];
   }
@@ -57,7 +57,7 @@ function subscribe(listener: () => void) {
 }
 
 function toggleFavorite(slug: string) {
-  if (!validSlugs.has(slug)) return;
+  if (!slug.trim()) return;
   const current = getSnapshot();
   currentSlugs = current.includes(slug)
     ? current.filter((item) => item !== slug)

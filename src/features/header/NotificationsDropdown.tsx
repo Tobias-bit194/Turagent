@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Bell, CalendarDays, Megaphone, Tag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMessages } from "@/context/MessagesContext";
-import { getTour } from "@/data/tours";
+import { useTours } from "@/context/CatalogContext";
 import type { MessageCategory } from "@/types/message";
 import { useLang } from "@/context/LanguageContext";
 import { localizeMessage } from "@/i18n/content";
@@ -23,6 +23,7 @@ function formatDate(value: string) {
 }
 
 export default function NotificationsDropdown({ onClose }: { onClose: () => void }) {
+  const { getTour } = useTours();
   const { messages, unreadCount, isUnread } = useMessages();
   const lang = useLang();
   const recent = messages.filter(isUnread).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((message) => localizeMessage(message, lang));

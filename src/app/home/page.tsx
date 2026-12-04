@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import "./editorial.css";
+import { TripBuilderPromo, HomeFooter, HomeClosingBanner } from "@/features/home/EditorialSections";
+
 import Header from "@/features/header/Header";
 import Hero from "@/features/hero/Hero";
 import SearchBar from "@/features/search/SearchBar";
@@ -23,16 +26,19 @@ export default async function HomePage({
   const { q } = await searchParams;
 
   return (
-    <>
+    <div className="editorial-home">
       <Header />
 
-      <main className="mx-auto w-[calc(100%-100px)]">
+      <main className="editorial-main">
         <Hero />
         <SearchBar />
-        <Destinations query={q || ""} />
         <Categories />
+        <Destinations query={q || ""} />
+        <TripBuilderPromo />
         <SpecialOffers />
+        <HomeClosingBanner />
       </main>
-    </>
+      <HomeFooter />
+    </div>
   );
 }

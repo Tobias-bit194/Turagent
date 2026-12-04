@@ -1,10 +1,29 @@
+import { CatalogProvider } from "@/context/CatalogContext";
+import "@/features/catalog/catalog.css";
 import type { Metadata } from "next";
+import { Manrope, Playfair_Display } from "next/font/google";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { MessagesProvider } from "@/context/MessagesContext";
 import { CustomTourProvider } from "@/context/CustomTourContext";
 import { DemoAuthProvider } from "@/context/DemoAuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import "./globals.css";
+import "@/features/layout/responsive.css";
+
+const headingFont = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const bodyFont = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("http://localhost:3000"),
@@ -42,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="uz" suppressHydrationWarning>
+    <html lang="uz" className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -51,7 +70,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body><LanguageProvider><FavoritesProvider><MessagesProvider><DemoAuthProvider><CustomTourProvider>{children}</CustomTourProvider></DemoAuthProvider></MessagesProvider></FavoritesProvider></LanguageProvider></body>
+      <body><LanguageProvider><CatalogProvider><FavoritesProvider><MessagesProvider><DemoAuthProvider><CustomTourProvider>{children}</CustomTourProvider></DemoAuthProvider></MessagesProvider></FavoritesProvider></CatalogProvider></LanguageProvider></body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import ProfilePageContent from "@/features/profile/ProfilePageContent";
 
 export const metadata: Metadata = {
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePage() {
-  return <><Header /><ProfilePageContent /></>;
+  return <CustomerShell section="profile"><ProfilePageContent /></CustomerShell>;
 }

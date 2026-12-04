@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type CSSProperties } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,8 +12,11 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-import { tours } from "@/data/tours";
-import TourCard from "./TourCard";
+import CatalogStatus from "@/features/catalog/CatalogStatus";
+import { useTours } from "@/context/CatalogContext";
+import CatalogTourCard from "./CatalogTourCard";
+import Image from "@/features/catalog/SafeImage";
+import { homeImages } from "@/data/home-images";
 import { useLang } from "@/context/LanguageContext";
 import { phrase, tourSearchText } from "@/i18n/content";
 import { txt } from "@/i18n/text";
@@ -25,11 +28,12 @@ type Props = {
 
 type SortOrder = "default" | "price-asc" | "price-desc" | "name";
 
-const countries = [...new Set(tours.map((tour) => tour.country))];
-const categories = [...new Set(tours.map((tour) => tour.category))];
-const priceChoices = [2000, 1500, 1000, 750];
+
+
+
 
 export default function DestinationsCatalog({ initialQuery, initialCategory }: Props) {
+  const { tours, loading, error: catalogError } = useTours();
   const initialSelectedCategory = initialCategory === "Dam olish turlari"
     ? "Dam olish"
     : initialCategory;
@@ -40,11 +44,17 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     initialSelectedCategory ? [initialSelectedCategory] : [],
   );
-  const [maxPrice, setMaxPrice] = useState(2000);
+  const [priceLimit, setMaxPrice] = useState<number | null>(null);
+  const countries = [...new Set(tours.map((tour) => tour.country))];
+  const categories = [...new Set(tours.map((tour) => tour.category).filter(Boolean))];
+  const priceCeiling = Math.max(1, ...tours.map((tour) => tour.price));
+  const maxPrice = priceLimit ?? priceCeiling;
+  const priceChoices = [...new Set([1, .75, .5, .25].map((ratio) => Math.round(priceCeiling * ratio)))];
   const [sortOrder, setSortOrder] = useState<SortOrder>("default");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [pageSize, setPageSize] = useState(8);
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const lang = useLang();
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -72,7 +82,7 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
     setQuery("");
     setSelectedCountries([]);
     setSelectedCategories([]);
-    setMaxPrice(2000);
+    setMaxPrice(null);
     setSortOrder("default");
     setPage(1);
   }
@@ -96,224 +106,225 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
 
   return (
     <main>
-      <section className="relative h-[215px] overflow-hidden text-white">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${tours[3].image}')` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#121716]/90 via-[#121716]/35 to-[#121716]/10" />
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--background)] to-transparent" />
-        <div className="relative mx-auto w-[calc(100%-100px)] pt-7">
-          <p className="text-[12px] tracking-[6px] text-[#1F7071]">— LUXURY TRIP</p>
-          <h1 className="mt-1 font-serif text-[62px] leading-none">
-            <span className="text-[#1F7071]">{txt(lang, "Yo‘", "На", "Des")}</span>{txt(lang, "nalishlar", "правления", "tinations")}
-          </h1>
-          <p className="mt-2 text-[21px] text-[#FFFFFF]">
-            {txt(lang, "Dunyoning eng go‘zal maskanlariga sayohat qiling", "Путешествуйте в самые красивые места мира", "Travel to the world’s most beautiful places")}
-          </p>
-        </div>
-        <div className="absolute bottom-8 right-[50px] flex items-center gap-3 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-5 py-3 text-[var(--foreground)] shadow-xl">
-          <MapPin className="text-[var(--accent)]" size={28} />
+      <section className="catalog-hero">
+        <Image src={homeImages.hero} alt="" fill priority sizes="100vw" className="catalog-hero-photo" />
+        <div className="catalog-hero-shade" aria-hidden="true" />
+        <div className="catalog-hero-content">
           <div>
-            <p className="text-base font-semibold">{txt(lang, `${tours.length} ta yo‘nalish`, `Направлений: ${tours.length}`, `${tours.length} destinations`)}</p>
-            <p className="text-sm text-[var(--secondary)]">{txt(lang, "Sayohatingizni shu yerdan boshlang", "Начните путешествие отсюда", "Start your journey here")}</p>
+            <p className="catalog-eyebrow">— LUXURY TRIP</p>
+            <h1>{txt(lang, "Yo‘nalishlar", "Направления", "Destinations")}</h1>
+            <p className="catalog-hero-description">{txt(lang, "Dunyoning eng go‘zal maskanlariga sayohat qiling", "Путешествуйте в самые красивые места мира", "Travel to the world’s most beautiful places")}</p>
+          </div>
+          <div className="catalog-hero-count">
+            <MapPin size={26} />
+            <div>
+              <p>{txt(lang, `${tours.length} ta yo‘nalish`, `Направлений: ${tours.length}`, `${tours.length} destinations`)}</p>
+              <span>{txt(lang, "Sayohatingizni shu yerdan boshlang", "Начните путешествие отсюда", "Start your journey here")}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="relative mx-auto -mt-8 flex w-[calc(100%-100px)] items-start gap-3 pb-10">
-        <aside className="w-[272px] shrink-0 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-4 py-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-[var(--line-gold)] pb-3">
-            <h2 className="flex items-center gap-2 text-[19px] font-semibold">
-              <SlidersHorizontal size={18} className="text-[var(--accent)]" /> {txt(lang, "Filtrlar", "Фильтры", "Filters")}
-            </h2>
-            <button type="button" onClick={resetFilters} className="flex items-center gap-1 text-sm text-[var(--accent)] hover:underline">
-              <RotateCcw size={13} /> {txt(lang, "Tozalash", "Сбросить", "Reset")}
-            </button>
+      <div className="catalog-container">
+        <form onSubmit={submitSearch} className="catalog-search">
+          <div className="catalog-search-field catalog-search-query">
+            <Search size={22} className="shrink-0 text-[var(--accent)]" />
+            <div className="min-w-0 flex-1">
+              <label htmlFor="catalog-search" className="block text-sm font-semibold">{txt(lang, "Qidiruv", "Поиск", "Search")}</label>
+              <input
+                id="catalog-search"
+                value={draftQuery}
+                onChange={(event) => setDraftQuery(event.target.value)}
+                placeholder={txt(lang, "Shahar yoki mamlakat", "Город или страна", "City or country")}
+                className="w-full bg-transparent text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
+              />
+            </div>
           </div>
-
-          <fieldset className="border-b border-[var(--line-soft)] py-3">
-            <legend className="sr-only">Mamlakatlar</legend>
-            <h3 className="mb-2 text-base font-semibold">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</h3>
-            <div className="space-y-2">
-              {countries.map((country) => (
-                <label key={country} className="flex cursor-pointer items-center gap-2 text-[14px] text-[var(--secondary)]">
-                  <input
-                    type="checkbox"
-                    checked={selectedCountries.includes(country)}
-                    onChange={() => toggleCountry(country)}
-                    className="h-4 w-4 accent-[var(--accent)]"
-                  />
-                  <span className="truncate">{phrase(lang, country)} ({tours.filter((tour) => tour.country === country).length})</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="border-b border-[var(--line-soft)] py-3">
-            <legend className="sr-only">Tur turi</legend>
-            <h3 className="mb-2 text-base font-semibold">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</h3>
-            <div className="space-y-2">
-              {categories.map((category) => (
-                <label key={category} className="flex cursor-pointer items-center gap-2 text-[14px] text-[var(--secondary)]">
-                  <input
-                    type="checkbox"
-                    checked={selectedCategories.includes(category)}
-                    onChange={() => toggleCategory(category)}
-                    className="h-4 w-4 accent-[var(--accent)]"
-                  />
-                  {phrase(lang, category)} ({tours.filter((tour) => tour.category === category).length})
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="pt-3">
-            <label htmlFor="sidebar-price" className="text-base font-semibold">{txt(lang, "Eng yuqori narx", "Максимальная цена", "Highest price")}</label>
-            <input
-              id="sidebar-price"
-              type="range"
-              min="500"
-              max="2000"
-              step="50"
+          <label className="catalog-search-field">
+            {txt(lang, "Manzil", "Место", "Place")}
+            <select
+              aria-label={txt(lang, "Manzil", "Направление", "Destination")}
+              value={selectedCountries.length > 1 ? "__multiple" : selectedCountries[0] ?? ""}
+              onChange={(event) => { setSelectedCountries(event.target.value ? [event.target.value] : []); setPage(1); }}
+              className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
+            >
+              <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
+              {selectedCountries.length > 1 && <option value="__multiple" disabled>{txt(lang, "Bir nechta tanlangan", "Выбрано несколько", "Multiple selected")}</option>}
+              {countries.map((country) => <option key={country} value={country}>{phrase(lang, country)}</option>)}
+            </select>
+          </label>
+          <label className="catalog-search-field">
+            {txt(lang, "Tur turi", "Тип тура", "Tour type")}
+            <select
+              aria-label={txt(lang, "Tur turi", "Тип тура", "Tour type")}
+              value={selectedCategories.length > 1 ? "__multiple" : selectedCategories[0] ?? ""}
+              onChange={(event) => { setSelectedCategories(event.target.value ? [event.target.value] : []); setPage(1); }}
+              className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
+            >
+              <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
+              {selectedCategories.length > 1 && <option value="__multiple" disabled>{txt(lang, "Bir nechta tanlangan", "Выбрано несколько", "Multiple selected")}</option>}
+              {selectedCategories.length === 1 && !categories.includes(selectedCategories[0]) && (
+                <option value={selectedCategories[0]}>{phrase(lang, selectedCategories[0])} ({txt(lang, "mavjud emas", "недоступно", "unavailable")})</option>
+              )}
+              {categories.map((category) => <option key={category} value={category}>{phrase(lang, category)}</option>)}
+            </select>
+          </label>
+          <label className="catalog-search-field">
+            {txt(lang, "Narx oralig‘i", "Диапазон цен", "Price range")}
+            <select
+              aria-label={txt(lang, "Narx oralig‘i", "Диапазон цен", "Price range")}
               value={maxPrice}
               onChange={(event) => { setMaxPrice(Number(event.target.value)); setPage(1); }}
-              className="mt-3 w-full accent-[var(--accent)]"
-            />
-            <p className="text-center text-sm text-[var(--secondary)]">$0 – ${maxPrice.toLocaleString("en-US")}</p>
-          </div>
-        </aside>
+              className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
+            >
+              {!priceChoices.includes(maxPrice) && <option value={maxPrice}>$0 – ${maxPrice.toLocaleString("en-US")}</option>}
+              {priceChoices.map((price) => <option key={price} value={price}>$0 – ${price.toLocaleString("en-US")}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="catalog-submit">
+            <Search size={19} /> {txt(lang, "Qidirish", "Искать", "Search")}
+          </button>
+        </form>
+        <div className="catalog-layout">
+          <button type="button" className="catalog-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={20} /> {txt(lang, "Filtrlar", "Фильтры", "Filters")}
+          </button>
+          <aside id="catalog-filter-panel" data-open={filtersOpen} className="catalog-filters">
+            <div className="catalog-filter-heading">
+              <h2 className="flex items-center gap-2 text-[19px] font-semibold">
+                <SlidersHorizontal size={18} className="text-[var(--accent)]" /> {txt(lang, "Filtrlar", "Фильтры", "Filters")}
+              </h2>
+              <button type="button" onClick={resetFilters} className="catalog-reset">
+                <RotateCcw size={13} /> {txt(lang, "Tozalash", "Сбросить", "Reset")}
+              </button>
+            </div>
 
-        <div className="min-w-0 flex-1">
-          <form onSubmit={submitSearch} className="grid h-[84px] grid-cols-[minmax(150px,1.2fr)_repeat(3,minmax(115px,1fr))_130px] gap-3 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-xl">
-            <div className="flex min-w-0 items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--input)] px-3">
-              <Search size={22} className="shrink-0 text-[var(--accent)]" />
-              <div className="min-w-0 flex-1">
-                <label htmlFor="catalog-search" className="block text-sm font-semibold">{txt(lang, "Qidiruv", "Поиск", "Search")}</label>
-                <input
-                  id="catalog-search"
-                  value={draftQuery}
-                  onChange={(event) => setDraftQuery(event.target.value)}
-                  placeholder={txt(lang, "Shahar yoki mamlakat", "Город или страна", "City or country")}
-                  className="w-full bg-transparent text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
-                />
+            <fieldset className="catalog-filter-group">
+              <legend className="sr-only">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</legend>
+              <h3 className="mb-2 text-base font-semibold">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</h3>
+              <div className="catalog-check-options">
+                {countries.map((country) => (
+                  <label key={country} className="catalog-check">
+                    <input
+                      type="checkbox"
+                      checked={selectedCountries.includes(country)}
+                      onChange={() => toggleCountry(country)}
+                      className="catalog-checkbox"
+                    />
+                    <span className="catalog-country-name">{phrase(lang, country)} ({tours.filter((tour) => tour.country === country).length})</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="catalog-filter-group">
+              <legend className="sr-only">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</legend>
+              <h3 className="mb-2 text-base font-semibold">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</h3>
+              <div className="catalog-check-options">
+                {categories.map((category) => (
+                  <label key={category} className="catalog-check">
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(category)}
+                      onChange={() => toggleCategory(category)}
+                      className="catalog-checkbox"
+                    />
+                    {phrase(lang, category)} ({tours.filter((tour) => tour.category === category).length})
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="catalog-price-filter">
+              <label htmlFor="sidebar-price" className="text-base font-semibold">{txt(lang, "Eng yuqori narx", "Максимальная цена", "Highest price")}</label>
+              <input
+                id="sidebar-price"
+                type="range"
+                min="0"
+                max={priceCeiling}
+                step="1"
+                value={maxPrice}
+                style={{ "--price-progress": `${(maxPrice / priceCeiling) * 100}%` } as CSSProperties}
+                onChange={(event) => { setMaxPrice(Number(event.target.value)); setPage(1); }}
+                className="catalog-range"
+              />
+              <p className="text-center text-sm text-[var(--secondary)]">$0 – ${maxPrice.toLocaleString("en-US")}</p>
+            </div>
+          </aside>
+
+          <div className="catalog-results">
+
+            <div className="catalog-results-heading">
+              <h2 className="text-[21px] font-semibold">{txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
+              <div className="catalog-results-controls">
+                <label className="catalog-sort">
+                  {txt(lang, "Saralash:", "Сортировка:", "Sort:")}
+                  <select
+                    value={sortOrder}
+                    onChange={(event) => { setSortOrder(event.target.value as SortOrder); setPage(1); }}
+                    className="catalog-select"
+                  >
+                    <option value="default">{txt(lang, "Odatiy tartib", "Обычный порядок", "Default order")}</option>
+                    <option value="price-asc">{txt(lang, "Narx: arzonidan", "Цена: по возрастанию", "Price: low to high")}</option>
+                    <option value="price-desc">{txt(lang, "Narx: qimmatidan", "Цена: по убыванию", "Price: high to low")}</option>
+                    <option value="name">{txt(lang, "Nom: alifbo bo‘yicha", "Название: по алфавиту", "Name: A to Z")}</option>
+                  </select>
+                </label>
+                <div className="catalog-view-switch" aria-label={txt(lang, "Ko‘rinish turi", "Вид отображения", "Display mode")}>
+                  <button
+                    type="button"
+                    onClick={() => setView("grid")}
+                    aria-pressed={view === "grid"}
+                    className="catalog-view-button"
+                  ><LayoutGrid size={16} /> {txt(lang, "Karta ko‘rinishi", "Карточки", "Grid view")}</button>
+                  <button
+                    type="button"
+                    onClick={() => setView("list")}
+                    aria-pressed={view === "list"}
+                    className="catalog-view-button"
+                  ><List size={16} /> {txt(lang, "Ro‘yxat ko‘rinishi", "Список", "List view")}</button>
+                </div>
               </div>
             </div>
-            <label className="flex min-w-0 flex-col justify-center rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-sm font-semibold">
-              {txt(lang, "Manzil", "Место", "Place")}
-              <select
-                aria-label="Manzil"
-                value={selectedCountries.length > 1 ? "__multiple" : selectedCountries[0] ?? ""}
-                onChange={(event) => { setSelectedCountries(event.target.value ? [event.target.value] : []); setPage(1); }}
-                className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
-              >
-                <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
-                {selectedCountries.length > 1 && <option value="__multiple" disabled>Bir nechta tanlangan</option>}
-                {countries.map((country) => <option key={country} value={country}>{phrase(lang, country)}</option>)}
-              </select>
-            </label>
-            <label className="flex min-w-0 flex-col justify-center rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-sm font-semibold">
-              Tur turi
-              <select
-                aria-label="Tur turi"
-                value={selectedCategories.length > 1 ? "__multiple" : selectedCategories[0] ?? ""}
-                onChange={(event) => { setSelectedCategories(event.target.value ? [event.target.value] : []); setPage(1); }}
-                className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
-              >
-                <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
-                {selectedCategories.length > 1 && <option value="__multiple" disabled>Bir nechta tanlangan</option>}
-                {selectedCategories.length === 1 && !categories.includes(selectedCategories[0]) && (
-                  <option value={selectedCategories[0]}>{selectedCategories[0]} (mavjud emas)</option>
-                )}
-                {categories.map((category) => <option key={category} value={category}>{phrase(lang, category)}</option>)}
-              </select>
-            </label>
-            <label className="flex min-w-0 flex-col justify-center rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-sm font-semibold">
-              Narx oralig‘i
-              <select
-                aria-label="Narx oralig‘i"
-                value={maxPrice}
-                onChange={(event) => { setMaxPrice(Number(event.target.value)); setPage(1); }}
-                className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
-              >
-                {!priceChoices.includes(maxPrice) && <option value={maxPrice}>$0 – ${maxPrice.toLocaleString("en-US")}</option>}
-                {priceChoices.map((price) => <option key={price} value={price}>$0 – ${price.toLocaleString("en-US")}</option>)}
-              </select>
-            </label>
-            <button type="submit" className="gold-button flex items-center justify-center gap-2 rounded-lg text-base font-semibold text-black">
-              <Search size={19} /> {txt(lang, "Qidirish", "Искать", "Search")}
-            </button>
-          </form>
 
-          <div className="mb-3 mt-5 flex items-center justify-between gap-4">
-            <h2 className="text-[21px] font-semibold">{txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-[var(--secondary)]">
-                {txt(lang, "Saralash:", "Сортировка:", "Sort:")}
-                <select
-                  value={sortOrder}
-                  onChange={(event) => { setSortOrder(event.target.value as SortOrder); setPage(1); }}
-                  className="h-9 rounded-lg border border-[var(--line-gold)] bg-[var(--surface)] px-2 text-sm text-[var(--foreground)]"
-                >
-                  <option value="default">{txt(lang, "Odatiy tartib", "Обычный порядок", "Default order")}</option>
-                  <option value="price-asc">{txt(lang, "Narx: arzonidan", "Цена: по возрастанию", "Price: low to high")}</option>
-                  <option value="price-desc">{txt(lang, "Narx: qimmatidan", "Цена: по убыванию", "Price: high to low")}</option>
-                  <option value="name">{txt(lang, "Nom: alifbo bo‘yicha", "Название: по алфавиту", "Name: A to Z")}</option>
+            <CatalogStatus count={pageSize} />
+            {!loading && !catalogError && (visibleTours.length > 0 ? (
+              <div className={`catalog-tours catalog-tours-${view}`}>
+                {visibleTours.map((tour) => (
+                  <CatalogTourCard key={tour.id} tour={tour} view={view} />
+                ))}
+              </div>
+            ) : (
+              <div className="catalog-empty">
+                <Search size={28} className="mb-3 text-[var(--accent)]" />
+                <p className="text-lg font-semibold">{txt(lang, "Hech qanday sayohat topilmadi.", "Путешествия не найдены.", "No trips found.")}</p>
+                <p className="mt-1 text-base text-[var(--muted)]">{txt(lang, "Boshqa qidiruv yoki filtrni sinab ko‘ring.", "Попробуйте другой поиск или фильтр.", "Try another search or filter.")}</p>
+                <button type="button" onClick={resetFilters} className="catalog-reset catalog-empty-reset">
+                  {txt(lang, "Filtrlarni tozalash", "Сбросить фильтры", "Clear filters")}
+                </button>
+              </div>
+            ))}
+
+            <div className="catalog-pagination">
+              <button type="button" aria-label={txt(lang, "Oldingi sahifa", "Предыдущая страница", "Previous page")} disabled={page === 1} onClick={() => setPage(page - 1)} className="catalog-page-button">
+                <ChevronLeft size={18} />
+              </button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                <button key={pageNumber} type="button" onClick={() => setPage(pageNumber)} aria-current={page === pageNumber ? "page" : undefined} className="catalog-page-button">
+                  {pageNumber}
+                </button>
+              ))}
+              <button type="button" aria-label={txt(lang, "Keyingi sahifa", "Следующая страница", "Next page")} disabled={page === pageCount} onClick={() => setPage(page + 1)} className="catalog-page-button">
+                <ChevronRight size={18} />
+              </button>
+              <label className="catalog-page-size">
+                {txt(lang, "Sahifada:", "На странице:", "Per page:")}
+                <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="catalog-select">
+                  <option value={8}>{txt(lang, "8 ta", "8", "8")}</option>
+                  <option value={4}>{txt(lang, "4 ta", "4", "4")}</option>
                 </select>
               </label>
-              <div className="flex gap-2" aria-label="Ko‘rinish turi">
-                <button
-                  type="button"
-                  onClick={() => setView("grid")}
-                  aria-pressed={view === "grid"}
-                  className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-sm ${view === "grid" ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--line)] text-[var(--muted)]"}`}
-                ><LayoutGrid size={16} /> Karta ko‘rinishi</button>
-                <button
-                  type="button"
-                  onClick={() => setView("list")}
-                  aria-pressed={view === "list"}
-                  className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-sm ${view === "list" ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--line)] text-[var(--muted)]"}`}
-                ><List size={16} /> Ro‘yxat ko‘rinishi</button>
-              </div>
             </div>
-          </div>
-
-          {visibleTours.length > 0 ? (
-            <div className={view === "grid" ? "grid grid-cols-4 gap-3" : "grid grid-cols-1 gap-3"}>
-              {visibleTours.map((tour) => (
-                <TourCard key={tour.id} tour={tour} showBadge variant={view === "grid" ? "catalog" : "list"} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-center">
-              <Search size={28} className="mb-3 text-[var(--accent)]" />
-              <p className="text-lg font-semibold">{txt(lang, "Hech qanday sayohat topilmadi.", "Путешествия не найдены.", "No trips found.")}</p>
-              <p className="mt-1 text-base text-[var(--muted)]">{txt(lang, "Boshqa qidiruv yoki filtrni sinab ko‘ring.", "Попробуйте другой поиск или фильтр.", "Try another search or filter.")}</p>
-              <button type="button" onClick={resetFilters} className="mt-4 rounded-lg border border-[var(--accent)] px-4 py-2 text-base text-[var(--accent)] hover:bg-[var(--hover)]">
-                {txt(lang, "Filtrlarni tozalash", "Сбросить фильтры", "Clear filters")}
-              </button>
-            </div>
-          )}
-
-          <div className="mt-5 flex items-center justify-center gap-2">
-            <button type="button" aria-label="Oldingi sahifa" disabled={page === 1} onClick={() => setPage(page - 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] disabled:opacity-40">
-              <ChevronLeft size={18} />
-            </button>
-            {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-              <button key={pageNumber} type="button" onClick={() => setPage(pageNumber)} aria-current={page === pageNumber ? "page" : undefined} className={`h-9 w-9 rounded-lg text-base ${page === pageNumber ? "gold-button font-semibold text-black" : "border border-[var(--line)]"}`}>
-                {pageNumber}
-              </button>
-            ))}
-            <button type="button" aria-label="Keyingi sahifa" disabled={page === pageCount} onClick={() => setPage(page + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] disabled:opacity-40">
-              <ChevronRight size={18} />
-            </button>
-            <label className="ml-auto flex items-center gap-2 text-sm text-[var(--secondary)]">
-              Sahifada:
-              <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="h-9 rounded-lg border border-[var(--line-gold)] bg-[var(--surface)] px-2 text-sm text-[var(--foreground)]">
-                <option value={8}>8 ta</option>
-                <option value={4}>4 ta</option>
-              </select>
-            </label>
           </div>
         </div>
       </div>

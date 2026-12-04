@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import CustomTourPageContent from "@/features/custom-tour/CustomTourPageContent";
 
 export const metadata: Metadata = {
@@ -21,9 +21,8 @@ export const metadata: Metadata = {
 
 export default function CustomTourPage() {
   return (
-    <>
-      <Header />
+    <CustomerShell section="custom-tour">
       <CustomTourPageContent />
-    </>
+    </CustomerShell>
   );
 }

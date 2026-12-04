@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 import FavoritesPageContent from "@/features/favorites/FavoritesPageContent";
 
 export const metadata: Metadata = {
@@ -21,9 +21,8 @@ export const metadata: Metadata = {
 
 export default function FavoritesPage() {
   return (
-    <>
-      <Header />
+    <CustomerShell section="favorites">
       <FavoritesPageContent />
-    </>
+    </CustomerShell>
   );
 }

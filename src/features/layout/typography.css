@@ -1,0 +1,119 @@
+/* Customer typography only. The unwrapped Admin keeps its existing system font. */
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(button,input,select,textarea) {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(input,select,textarea) {
+  font-weight: 500;
+  line-height: 1.5;
+}
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) button {
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Restore the intended Tailwind weights over the legacy global weight aliases. */
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(.font-normal,.font-light) { font-weight: 400; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) .font-medium { font-weight: 500; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) .font-semibold { font-weight: 600; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) .font-bold { font-weight: 700; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(.font-extrabold,.font-black) { font-weight: 800; }
+
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(h1,h2),
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(h1,h2):is(.font-semibold,.font-bold) {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -.015em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(h3,h4) {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+:root .editorial-home .editorial-hero-copy h1 {
+  font-size: clamp(64px,5vw,80px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+}
+:root .editorial-home .editorial-offer-promo h3 {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.22;
+}
+:root .editorial-home .editorial-closing-banner h2 { font-style: italic; font-weight: 400; }
+:root :is(.customer-page .cp-hero,.destinations-page .catalog-hero,.special-offers-page .offers-hero) h1,
+:root .trip-builder-page .tb-title,
+:root .customer-auth .cp-auth-form h1 {
+  font-size: clamp(40px,3.2vw,48px);
+  line-height: 1.22;
+}
+:root .customer-page .cp-hero h1 span { font: inherit; letter-spacing: inherit; }
+:root .customer-auth .cp-auth-carousel h2 { font-size: clamp(48px,4.4vw,64px); line-height: 1.18; }
+
+/* Dense functional headings and card titles use the UI face. */
+:root :is(.customer-page .cp-dialog,.customer-page .cp-booking-card,.customer-page .cp-faq,.trip-builder-page,.editorial-footer,.lt-footer) :is(h2,.font-serif),
+:root .special-offers-page .offers-featured h2 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+:root .customer-page .cp-booking-card h2 { font-size: 22px; }
+:root .customer-page .cp-dialog h2 { font-size: 22px; }
+:root .trip-builder-page .tb-step-content h2 { font-size: 28px; }
+:root .trip-builder-page .tb-estimate h2 { font-size: 22px; }
+:root .special-offers-page .offers-featured h2 { font-size: 28px; }
+
+:root :is(.destinations-page,.special-offers-page,.customer-page) .catalog-card h3 {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+:root .editorial-home .editorial-tour-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.35;
+}
+:root .editorial-home .editorial-destination-grid > :first-child h3 { font-size: 22px; }
+:root .editorial-home .editorial-tour-card h3 + p { font-size: 13px; }
+:root .editorial-home .editorial-tour-card .group > div:last-child { flex-wrap: wrap; row-gap: 6px; }
+
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(strong,time,input[type="number"],.tb-travelers,.catalog-pagination,.cp-status,table) {
+  font-variant-numeric: tabular-nums;
+}
+:root :is(.customer-page,.special-offers-page,.trip-builder-page) :is(.catalog-card-price strong,.offers-price-row strong,.tb-flight-price strong) { font-size: 24px; font-weight: 700; }
+:root .customer-page .cp-tour-summary strong { font-size: 32px; font-weight: 800; }
+:root .editorial-home .editorial-tour-card .group > div:last-child > div:last-child p:last-child { font-size: 22px; font-weight: 700; }
+
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page,.customer-auth) :is(.gold-button,.editorial-button,.offers-button,.tb-secondary) {
+  height: auto;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header nav { font-size: 14px; font-weight: 600; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) > .site-header nav a { line-height: 1.45; }
+:root :is(.editorial-home,.destinations-page,.special-offers-page,.trip-builder-page,.customer-page) .editorial-footer :is(h2,h3) { font-family: var(--font-body); font-size: 15px; font-weight: 700; }

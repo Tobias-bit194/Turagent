@@ -29,6 +29,8 @@ import {
   Mail,
   Settings,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 
 export default function Header() {
@@ -38,6 +40,8 @@ export default function Header() {
   const { profile, isSignedIn, signOut, avatar } = useDemoAuth();
   const lang = useLang();
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const onDestinations = pathname === "/destinations";
   const onOffers = pathname === "/special-offers";
   const onCustom = pathname === "/trip-builder";
@@ -51,6 +55,31 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen && !searchOpen && !profileOpen) return;
+    function closePanels(event: PointerEvent) {
+      if (!headerRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+        setSearchOpen(false);
+        setProfileOpen(false);
+      }
+    }
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setSearchOpen(false);
+      setProfileOpen(false);
+      if (menuOpen) menuButtonRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", closePanels);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closePanels);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [menuOpen, searchOpen, profileOpen]);
 
   useEffect(() => {
     if (!notificationsOpen) return;
@@ -69,46 +98,50 @@ export default function Header() {
   }, [notificationsOpen]);
 
   return (
-    <header className="relative z-30 h-[72px] border-b border-[var(--line-gold)] bg-[var(--surface)]">
-      <div className="mx-auto flex h-full w-[calc(100%-48px)] items-center justify-between gap-4">
+    <header ref={headerRef} className="site-header relative z-30 h-[72px] border-b border-[var(--line-gold)] bg-[var(--surface)]">
+      <div className="header-inner mx-auto flex h-full w-[calc(100%-48px)] items-center justify-between gap-4">
         <BrandLogo />
 
-        <nav aria-label={txt(lang, "Asosiy navigatsiya", "Основная навигация", "Main navigation")} className="flex h-full items-center gap-3 whitespace-nowrap text-[15px] font-bold text-[var(--muted)]">
+        <button ref={menuButtonRef} type="button" aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={txt(lang, menuOpen ? "Menyuni yopish" : "Menyuni ochish", menuOpen ? "Закрыть меню" : "Открыть меню", menuOpen ? "Close menu" : "Open menu")} onClick={() => { setMenuOpen(!menuOpen); setSearchOpen(false); setNotificationsOpen(false); setProfileOpen(false); }} className="header-menu-toggle">
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
+        <nav id="main-navigation" data-open={menuOpen} onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setMenuOpen(false); }} aria-label={txt(lang, "Asosiy navigatsiya", "Основная навигация", "Main navigation")} className="header-navigation flex h-full items-center gap-3 whitespace-nowrap text-[15px] font-bold text-[var(--muted)]">
           <Link
-            href="/home"
+            href="/home" aria-current={onHome ? "page" : undefined}
             className={`flex h-full items-center gap-2 ${onHome ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}
           >
             <House size={17} />
             {txt(lang, "Bosh sahifa", "Главная", "Home")}
           </Link>
 
-          <Link href="/destinations" className={`flex h-full items-center gap-2 ${onDestinations ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+          <Link href="/destinations" aria-current={onDestinations ? "page" : undefined} className={`flex h-full items-center gap-2 ${onDestinations ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <Plane size={17} />
             {txt(lang, "Yo‘nalishlar", "Направления", "Destinations")}
           </Link>
 
-          <Link href="/special-offers" className={`flex h-full items-center gap-2 ${onOffers ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+          <Link href="/special-offers" aria-current={onOffers ? "page" : undefined} className={`flex h-full items-center gap-2 ${onOffers ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <Tag size={17} />
             {txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}
           </Link>
 
-          <Link href="/trip-builder" className={`flex h-full items-center gap-2 ${onCustom ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+          <Link href="/trip-builder" aria-current={onCustom ? "page" : undefined} className={`flex h-full items-center gap-2 ${onCustom ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <Compass size={17} />
             {txt(lang, "Sayohat tuzish", "Конструктор", "Trip builder")}
           </Link>
 
-          <Link href="/bookings" className={`flex h-full items-center gap-2 ${onBookings ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+          <Link href="/bookings" aria-current={onBookings ? "page" : undefined} className={`flex h-full items-center gap-2 ${onBookings ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <CalendarDays size={17} />
             {txt(lang, "Mening bronlarim", "Мои брони", "My bookings")}
           </Link>
 
-          <Link href="/help" className={`flex h-full items-center gap-2 ${onHelp ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
+          <Link href="/help" aria-current={onHelp ? "page" : undefined} className={`flex h-full items-center gap-2 ${onHelp ? "border-b-2 border-[var(--accent)] text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}>
             <CircleHelp size={17} />
             {txt(lang, "Yordam", "Помощь", "Help")}
           </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div onClick={() => setMenuOpen(false)} className="header-actions flex shrink-0 items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
           <div className="relative">
@@ -116,7 +149,7 @@ export default function Header() {
               type="button"
               aria-label={txt(lang, "Qidiruvni ochish", "Открыть поиск", "Open search")}
               aria-expanded={searchOpen}
-              onClick={() => { setSearchOpen(!searchOpen); setNotificationsOpen(false); setProfileOpen(false); }}
+              onClick={() => { setSearchOpen(!searchOpen); setNotificationsOpen(false); setProfileOpen(false); setMenuOpen(false); }}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-gold)] hover:bg-[var(--hover)]"
             >
               <Search size={19} />
@@ -125,7 +158,7 @@ export default function Header() {
             {searchOpen && (
               <form
                 action={onDestinations || onOffers ? "/destinations" : "/home"}
-                className="absolute right-0 top-12 flex w-[310px] gap-2 rounded-xl border border-[var(--line-gold)] bg-[var(--surface-raised)] p-3 shadow-2xl"
+                className="header-search-popover absolute right-0 top-12 flex w-[310px] gap-2 rounded-xl border border-[var(--line-gold)] bg-[var(--surface-raised)] p-3 shadow-2xl"
               >
                 <input
                   name="q"
@@ -147,7 +180,7 @@ export default function Header() {
               aria-label={ready && unreadCount > 0 ? txt(lang, `Bildirishnomalar, ${unreadCount} ta o‘qilmagan xabar`, `Уведомления, непрочитанных: ${unreadCount}`, `Notifications, ${unreadCount} unread`) : txt(lang, "Bildirishnomalar", "Уведомления", "Notifications")}
               aria-expanded={notificationsOpen}
               aria-controls="header-notifications"
-              onClick={() => { setNotificationsOpen(!notificationsOpen); setSearchOpen(false); setProfileOpen(false); }}
+              onClick={() => { setNotificationsOpen(!notificationsOpen); setSearchOpen(false); setProfileOpen(false); setMenuOpen(false); }}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-gold)]"
             >
               <Bell size={19} />
@@ -162,8 +195,8 @@ export default function Header() {
               type="button"
               aria-label={txt(lang, "Profil menyusi", "Меню профиля", "Profile menu")}
               aria-expanded={profileOpen}
-              onClick={() => { setProfileOpen(!profileOpen); setSearchOpen(false); setNotificationsOpen(false); }}
-              className="flex h-11 items-center gap-2 rounded-xl border border-[var(--line-gold)] px-2"
+              onClick={() => { setProfileOpen(!profileOpen); setSearchOpen(false); setNotificationsOpen(false); setMenuOpen(false); }}
+              className="header-profile-toggle flex h-11 items-center gap-2 rounded-xl border border-[var(--line-gold)] px-2"
             >
               <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[var(--avatar)] text-[var(--accent)]">
                 {avatar ? <Image src={avatar} alt="" width={32} height={32} unoptimized className="h-8 w-8 object-cover" /> : initials}
@@ -177,7 +210,7 @@ export default function Header() {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-[52px] w-[280px] overflow-hidden rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-2xl">
+              <div className="header-profile-popover absolute right-0 top-[52px] w-[280px] overflow-hidden rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] shadow-2xl">
                 <div className="border-b border-[var(--line-soft)] p-4">
                   <p className="text-[16px] font-bold">
                     {displayName}

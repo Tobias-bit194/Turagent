@@ -37,15 +37,16 @@ export default function SearchBar() {
   }
 
   return (
-    <section aria-label={txt(lang, "Tur qidirish", "Поиск тура", "Search tours")} className="relative z-10 -mt-[96px] mb-5 w-[850px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-3 shadow-2xl">
-      <div className="flex gap-3">
-        <div className="flex h-[50px] flex-1 items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+    <section aria-label={txt(lang, "Tur qidirish", "Поиск тура", "Search tours")} className="editorial-search">
+      <div className="editorial-search-row">
+        <div className="editorial-search-field">
           <MapPin className="text-[var(--accent)]" size={22} />
 
           <div className="flex-1">
             <p className="text-[13px] font-bold">{txt(lang, "Qayerga?", "Куда?", "Where?")}</p>
 
             <select
+              aria-label={txt(lang, "Qayerga?", "Куда?", "Where?")}
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
@@ -63,7 +64,7 @@ export default function SearchBar() {
           </div>
         </div>
 
-        <div className="flex h-[50px] w-[230px] items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+        <div className="editorial-search-field">
           <CalendarDays className="text-[var(--accent)]" size={22} />
 
           <div>
@@ -71,6 +72,7 @@ export default function SearchBar() {
 
             <input
               type="date"
+              aria-label={txt(lang, "Qachon?", "Когда?", "When?")}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="w-[150px] bg-transparent text-[13px] text-[var(--muted)] outline-none"
@@ -78,13 +80,14 @@ export default function SearchBar() {
           </div>
         </div>
 
-        <div className="flex h-[50px] w-[150px] items-center gap-3 rounded-lg border border-[var(--line)] px-3">
+        <div className="editorial-search-field">
           <Users className="text-[var(--accent)]" size={21} />
 
           <div className="flex-1">
             <p className="text-[13px] font-bold">{txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}</p>
 
             <select
+              aria-label={txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}
               value={people}
               onChange={(e) => setPeople(e.target.value)}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
@@ -101,7 +104,7 @@ export default function SearchBar() {
         <button
           type="button"
           onClick={handleSearch}
-          className="gold-button flex w-[150px] items-center justify-center gap-3 rounded-lg text-[16px] font-semibold text-black"
+          className="editorial-button editorial-search-submit"
         >
           <Search size={19} />
           {txt(lang, "Qidirish", "Искать", "Search")}

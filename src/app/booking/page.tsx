@@ -1,8 +1,10 @@
+import ApiFailure from "@/features/catalog/ApiFailure";
+import type { Tour } from "@/types/tour";
 import type { Metadata } from "next";
 
-import { getTour } from "@/data/tours";
+import { getTour } from "@/services/api/tours";
 import BookingPageContent from "@/features/booking/BookingPageContent";
-import Header from "@/features/header/Header";
+import CustomerShell from "@/features/layout/CustomerShell";
 
 export const metadata: Metadata = {
   title: "Bron qilish | Luxury Trip",
@@ -20,12 +22,13 @@ type Props = {
 
 export default async function BookingPage({ searchParams }: Props) {
   const { tour: slug } = await searchParams;
-  const tour = typeof slug === "string" ? getTour(slug) : undefined;
+  let tour: Tour | undefined;
+  try { tour = typeof slug === "string" ? await getTour(slug) : undefined; }
+  catch { return <CustomerShell section="booking"><ApiFailure /></CustomerShell>; }
 
   return (
-    <>
-      <Header />
+    <CustomerShell section="booking">
       <BookingPageContent tour={tour} />
-    </>
+    </CustomerShell>
   );
 }

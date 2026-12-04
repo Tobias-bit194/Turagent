@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import Header from "@/features/header/Header";
 import OffersCatalog from "@/features/offers/OffersCatalog";
+import { HomeFooter } from "@/features/home/EditorialSections";
+import "./special-offers.css";
 
 export const metadata: Metadata = {
   title: "Maxsus takliflar",
@@ -21,9 +23,10 @@ export const metadata: Metadata = {
 
 export default function SpecialOffersPage() {
   return (
-    <>
+    <div className="special-offers-page">
       <Header />
       <OffersCatalog />
-    </>
+      <HomeFooter />
+    </div>
   );
 }

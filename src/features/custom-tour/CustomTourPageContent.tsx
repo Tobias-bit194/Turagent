@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useTours } from "@/context/CatalogContext";
+import { localizeTour } from "@/i18n/content";
 import { useState } from "react";
 import { CalendarDays, Check, Compass, Minus, Plus, Send, Users } from "lucide-react";
 
@@ -70,6 +72,7 @@ function budgetLabel(id: BudgetId, lang: Lang) {
 }
 
 export default function CustomTourPageContent() {
+  const { tours } = useTours();
   const lang = useLang();
   const { profile, isSignedIn } = useDemoAuth();
   const { requests, ready, submitRequest } = useCustomTours();
@@ -133,47 +136,48 @@ export default function CustomTourPageContent() {
   }
 
   return (
-    <main className="pb-16">
-      <section className="relative h-[210px] overflow-hidden border-b border-[var(--line-gold)] text-white">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1800')" }} />
+    <main className="cp-main pb-16">
+      <section className="cp-hero relative h-[210px] overflow-hidden border-b border-[var(--line-gold)] text-white">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/home/flight.webp')" }} />
         <div className="absolute inset-0 bg-gradient-to-r from-[#121716] via-[#121716]/75 to-[#121716]/25" />
-        <div className="relative mx-auto flex h-full w-[calc(100%-120px)] flex-col justify-center">
+        <div className="cp-hero-inner relative mx-auto flex h-full w-[calc(100%-120px)] flex-col justify-center">
           <p className="text-[12px] font-semibold tracking-[6px] text-[#1F7071]">— LUXURY TRIP</p>
           <h1 className="mt-1 font-serif text-[62px] leading-none"><span className="text-[#1F7071]">{txt(lang, "O‘z", "Свой", "Your")}</span> {txt(lang, "turingiz", "тур", "own tour")}</h1>
           <p className="mt-2 max-w-[720px] text-[20px] text-[#FFFFFF]">{txt(lang, "Tayyor takliflardan tashqari yo‘nalish, sana va kerakli xizmatlarni o‘zingiz tanlang. So‘rov adminga ko‘rsatiladi.", "Кроме готовых предложений выберите направление, даты и нужные услуги. Запрос увидит администратор.", "Besides ready-made offers, choose the destination, dates, and services you need. An administrator will see the request.")}</p>
         </div>
       </section>
 
-      <div className="mx-auto mt-6 grid w-[calc(100%-120px)] grid-cols-[minmax(0,1fr)_380px] items-start gap-6">
+      <div className="cp-wrap mx-auto mt-6 grid w-[calc(100%-120px)] grid-cols-[minmax(0,1fr)_380px] cp-custom-layout items-start gap-6">
         <div className="space-y-4">
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+          <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
             <h2 className="flex items-center gap-3 text-[22px] font-semibold"><Compass className="text-[var(--accent)]" size={22} />{txt(lang, "Yo‘nalish va sanalar", "Направление и даты", "Destination and dates")}</h2>
             <label htmlFor="custom-destination" className="mt-5 block text-[16px] font-semibold">{txt(lang, "Qayerga bormoqchisiz?", "Куда хотите поехать?", "Where do you want to go?")} <span className="text-[var(--accent)]">*</span></label>
-            <input id="custom-destination" value={destination} onChange={(event) => { setDestination(event.target.value); setErrors((current) => ({ ...current, destination: undefined })); }} placeholder={txt(lang, "Masalan: Parij, Maldiv yoki o‘z shahringiz", "Например: Париж, Мальдивы или свой город", "For example: Paris, the Maldives, or your own city")} className="mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
+            <datalist id="custom-destinations">{tours.map((tour) => { const view = localizeTour(tour, lang); return <option key={tour.slug} value={`${view.name}, ${view.country}`} />; })}</datalist>
+            <input list="custom-destinations" id="custom-destination" value={destination} onChange={(event) => { setDestination(event.target.value); setErrors((current) => ({ ...current, destination: undefined })); }} placeholder={txt(lang, "Masalan: Parij, Maldiv yoki o‘z shahringiz", "Например: Париж, Мальдивы или свой город", "For example: Paris, the Maldives, or your own city")} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
             {errors.destination && <p className="mt-2 text-[14px] text-red-500">{errors.destination}</p>}
             <div className="mt-4 grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="custom-start" className="block text-[16px] font-semibold">{txt(lang, "Boshlanish", "Начало", "Start")} <span className="text-[var(--accent)]">*</span></label>
-                <input id="custom-start" type="date" min={todayLocal()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setErrors((current) => ({ ...current, startDate: undefined })); }} className="mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
+                <input id="custom-start" type="date" min={todayLocal()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setErrors((current) => ({ ...current, startDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
                 {errors.startDate && <p className="mt-2 text-[14px] text-red-500">{errors.startDate}</p>}
               </div>
               <div>
                 <label htmlFor="custom-end" className="block text-[16px] font-semibold">{txt(lang, "Tugash", "Окончание", "End")} <span className="text-[var(--accent)]">*</span></label>
-                <input id="custom-end" type="date" min={startDate || todayLocal()} value={endDate} onChange={(event) => { setEndDate(event.target.value); setErrors((current) => ({ ...current, endDate: undefined })); }} className="mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
+                <input id="custom-end" type="date" min={startDate || todayLocal()} value={endDate} onChange={(event) => { setEndDate(event.target.value); setErrors((current) => ({ ...current, endDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
                 {errors.endDate && <p className="mt-2 text-[14px] text-red-500">{errors.endDate}</p>}
               </div>
             </div>
-            <div className="mt-5 flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] px-4 py-3">
+            <div className="cp-panel cp-inset mt-5 flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] px-4 py-3">
               <span className="flex items-center gap-2 text-[16px] font-semibold"><Users size={18} className="text-[var(--accent)]" />{txt(lang, "Sayohatchilar", "Путешественники", "Travelers")}</span>
               <div className="flex items-center gap-3">
-                <button type="button" aria-label={txt(lang, "Kamaytirish", "Уменьшить", "Decrease")} disabled={travelers <= 1} onClick={() => setTravelers(travelers - 1)} className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--line)] hover:bg-[var(--hover)] disabled:opacity-40"><Minus size={16} /></button>
+                <button type="button" aria-label={txt(lang, "Kamaytirish", "Уменьшить", "Decrease")} disabled={travelers <= 1} onClick={() => setTravelers(travelers - 1)} className="cp-action flex h-9 w-9 items-center justify-center rounded-md border border-[var(--line)] hover:bg-[var(--hover)] disabled:opacity-40"><Minus size={16} /></button>
                 <output className="min-w-6 text-center font-semibold">{travelers}</output>
-                <button type="button" aria-label={txt(lang, "Oshirish", "Увеличить", "Increase")} disabled={travelers >= 12} onClick={() => setTravelers(travelers + 1)} className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--line)] hover:bg-[var(--hover)] disabled:opacity-40"><Plus size={16} /></button>
+                <button type="button" aria-label={txt(lang, "Oshirish", "Увеличить", "Increase")} disabled={travelers >= 12} onClick={() => setTravelers(travelers + 1)} className="cp-action flex h-9 w-9 items-center justify-center rounded-md border border-[var(--line)] hover:bg-[var(--hover)] disabled:opacity-40"><Plus size={16} /></button>
               </div>
             </div>
           </section>
 
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+          <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
             <h2 className="text-[22px] font-semibold">{txt(lang, "O‘zingiz tanlaysiz", "Вы выбираете сами", "You choose")}</h2>
             <p className="mt-1 text-[15px] text-[var(--muted)]">{txt(lang, "Tur uslubi, mehmonxona, byudjet va kerakli xizmatlar.", "Стиль тура, отель, бюджет и нужные услуги.", "Trip style, hotel, budget, and the services you need.")}</p>
             <p className="mt-4 text-[15px] font-semibold">{txt(lang, "Tur uslubi", "Стиль тура", "Trip style")}</p>
@@ -186,10 +190,10 @@ export default function CustomTourPageContent() {
             <div className="mt-2 flex flex-wrap gap-2">{serviceIds.map((id) => <Choice key={id} pressed={services.includes(id)} onClick={() => toggleService(id)} label={serviceLabel(id, lang)} />)}</div>
             {errors.services && <p className="mt-2 text-[14px] text-red-500">{errors.services}</p>}
             <label htmlFor="custom-notes" className="mt-4 block text-[15px] font-semibold">{txt(lang, "Qo‘shimcha istaklar", "Дополнительные пожелания", "Extra wishes")}</label>
-            <textarea id="custom-notes" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={txt(lang, "Masalan: bolalar uchun xona, dengiz manzarasi, sokin jadval", "Например: номер для детей, вид на море, спокойный график", "For example: a room for children, a sea view, a quiet schedule")} className="mt-2 h-[88px] w-full resize-none rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 py-3 text-[16px] outline-none focus:border-[var(--accent)]" />
+            <textarea id="custom-notes" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={txt(lang, "Masalan: bolalar uchun xona, dengiz manzarasi, sokin jadval", "Например: номер для детей, вид на море, спокойный график", "For example: a room for children, a sea view, a quiet schedule")} className="cp-input mt-2 h-[88px] w-full resize-none rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 py-3 text-[16px] outline-none focus:border-[var(--accent)]" />
           </section>
 
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+          <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
             <h2 className="text-[22px] font-semibold">{txt(lang, "Bog‘lanish", "Контакты", "Contact")}</h2>
             <div className="mt-4 grid grid-cols-3 gap-4">
               <Field id="custom-name" label={txt(lang, "Ism", "Имя", "Name")} value={contactName} error={errors.contactName} onChange={(value) => { setName(value); setErrors((current) => ({ ...current, contactName: undefined })); }} />
@@ -197,13 +201,13 @@ export default function CustomTourPageContent() {
               <Field id="custom-phone" label={txt(lang, "Telefon", "Телефон", "Phone")} value={contactPhone} error={errors.contactPhone} onChange={(value) => { setPhone(value); setErrors((current) => ({ ...current, contactPhone: undefined })); }} type="tel" />
             </div>
             <p className="mt-4 text-[14px] leading-5 text-[var(--muted)]">{txt(lang, "So‘rov serverga yuborilmaydi. U shu brauzerda saqlanadi va admin sahifasida ko‘rinadi.", "Запрос не отправляется на сервер. Он хранится в этом браузере и виден на странице администратора.", "The request is not sent to a server. It is stored in this browser and appears on the administrator page.")}</p>
-            <button type="button" onClick={submit} className="gold-button mt-4 flex h-[48px] items-center gap-2 rounded-lg px-6 text-[16px] font-semibold text-black"><Send size={16} />{txt(lang, "Adminga so‘rov yuborish", "Отправить запрос администратору", "Send the request to the administrator")}</button>
+            <button type="button" onClick={submit} className="cp-action gold-button mt-4 flex h-[48px] items-center gap-2 rounded-lg px-6 text-[16px] font-semibold text-black"><Send size={16} />{txt(lang, "Adminga so‘rov yuborish", "Отправить запрос администратору", "Send the request to the administrator")}</button>
             {notice === "saved" && <p className="mt-3 text-[15px] text-[var(--accent)]">{txt(lang, "So‘rov saqlandi. Javob shu sahifadagi ro‘yxatda paydo bo‘ladi.", "Запрос сохранён. Ответ появится в списке на этой странице.", "The request is saved. The reply will appear in the list on this page.")}</p>}
             {notice === "storage" && <p className="mt-3 text-[15px] text-red-500">{txt(lang, "Brauzer xotirasi to‘lib qolgani uchun so‘rov saqlanmadi.", "Запрос не сохранён: память браузера заполнена.", "The request was not saved because browser storage is full.")}</p>}
           </section>
         </div>
 
-        <aside className="sticky top-4 rounded-xl border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-5">
+        <aside className="cp-panel cp-custom-summary sticky top-4 rounded-xl border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-5">
           <h2 className="text-[20px] font-semibold">{txt(lang, "Tanlovingiz", "Ваш выбор", "Your selection")}</h2>
           <dl className="mt-4 space-y-3 text-[15px]">
             <Row label={txt(lang, "Yo‘nalish", "Направление", "Destination")} value={destination.trim() || "—"} />
@@ -219,7 +223,7 @@ export default function CustomTourPageContent() {
         </aside>
       </div>
 
-      <section className="mx-auto mt-8 w-[calc(100%-120px)]" aria-labelledby="my-requests">
+      <section className="cp-wrap mx-auto mt-8 w-[calc(100%-120px)]" aria-labelledby="my-requests">
         <h2 id="my-requests" className="text-[26px] font-semibold">{txt(lang, "Yuborilgan so‘rovlar", "Отправленные запросы", "Sent requests")}</h2>
         {!ready ? <p className="mt-4 text-[var(--muted)]">{txt(lang, "So‘rovlar yuklanmoqda...", "Запросы загружаются...", "Requests are loading...")}</p> : requests.length === 0 ? (
           <p className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-8 text-[16px] text-[var(--muted)]">{txt(lang, "Hali so‘rov yo‘q. Yuqoridagi maydonlarni to‘ldirib yuboring.", "Запросов пока нет. Заполните поля выше и отправьте.", "There are no requests yet. Fill in the fields above and send one.")}</p>
@@ -232,11 +236,11 @@ export default function CustomTourPageContent() {
 }
 
 function Choice({ pressed, onClick, label }: { pressed: boolean; onClick: () => void; label: string }) {
-  return <button type="button" aria-pressed={pressed} onClick={onClick} className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] ${pressed ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}>{pressed && <Check size={14} />}{label}</button>;
+  return <button type="button" aria-pressed={pressed} onClick={onClick} className={`cp-action ${`flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] ${pressed ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}`}>{pressed && <Check size={14} />}{label}</button>;
 }
 
 function Field({ id, label, value, onChange, error, type = "text" }: { id: string; label: string; value: string; onChange: (value: string) => void; error?: string; type?: string }) {
-  return <div><label htmlFor={id} className="block text-[15px] font-semibold">{label} <span className="text-[var(--accent)]">*</span></label><input id={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 h-[46px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[15px] outline-none focus:border-[var(--accent)]" />{error && <p className="mt-1 text-[14px] text-red-500">{error}</p>}</div>;
+  return <div><label htmlFor={id} className="block text-[15px] font-semibold">{label} <span className="text-[var(--accent)]">*</span></label><input id={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} className="cp-input mt-2 h-[46px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[15px] outline-none focus:border-[var(--accent)]" />{error && <p className="mt-1 text-[14px] text-red-500">{error}</p>}</div>;
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -246,7 +250,7 @@ function Row({ label, value }: { label: string; value: string }) {
 function RequestCard({ request, lang }: { request: CustomTourRequest; lang: Lang }) {
   const answered = request.status === "answered";
   return (
-    <article className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+    <article className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[14px] text-[var(--muted)]">{request.id} · {formatWhen(request.createdAt, lang)}</p>
@@ -258,7 +262,7 @@ function RequestCard({ request, lang }: { request: CustomTourRequest; lang: Lang
       <p className="mt-3 text-[15px] text-[var(--secondary)]">{styleLabel(request.style, lang)} · {starLabel(request.stars, lang)} · {budgetLabel(request.budget, lang)}</p>
       <div className="mt-3 flex flex-wrap gap-2">{request.services.map((id) => <span key={id} className="rounded-full border border-[var(--line)] px-3 py-1 text-[13px]">{serviceLabel(id, lang)}</span>)}</div>
       {request.notes && <p className="mt-3 text-[15px] text-[var(--secondary)]">{request.notes}</p>}
-      <div className="mt-4 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-detail)] p-4">
+      <div className="cp-panel cp-inset mt-4 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-detail)] p-4">
         <p className="text-[14px] font-semibold text-[var(--accent)]">{txt(lang, "Admin javobi", "Ответ администратора", "Administrator reply")}</p>
         <p className="mt-2 text-[16px] leading-6">{answered ? request.adminReply : txt(lang, "Hali javob yo‘q. Admin so‘rovni ko‘rgach, javob shu yerda chiqadi.", "Ответа пока нет. Он появится здесь после просмотра администратором.", "There is no reply yet. It will appear here after the administrator reviews the request.")}</p>
         {request.repliedAt && <p className="mt-2 text-[13px] text-[var(--muted)]">{formatWhen(request.repliedAt, lang)}</p>}

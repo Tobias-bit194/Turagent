@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "@/features/catalog/SafeImage";
 import { ArrowRight } from "lucide-react";
 import { Tour } from "@/types/tour";
 import FavoriteButton from "@/features/favorites/FavoriteButton";
@@ -12,12 +13,14 @@ type Props = {
   tour: Tour;
   showBadge?: boolean;
   variant?: "compact" | "catalog" | "list";
+  imageClassName?: string;
 };
 
 export default function TourCard({
   tour,
   showBadge = false,
   variant = "compact",
+  imageClassName = "transition-transform duration-300 group-hover:scale-110",
 }: Props) {
   const lang = useLang();
   const view = localizeTour(tour, lang);
@@ -28,10 +31,7 @@ export default function TourCard({
       className={`group relative block overflow-hidden rounded-lg border border-[var(--line-gold)] text-white transition-colors hover:border-[var(--gold)] ${variant === "list" ? "h-[170px]" : isCatalog ? "h-[220px]" : "h-[140px]"}`}
     >
       <Link href={`/${tour.slug}`} aria-label={txt(lang, `${view.name} sahifasini ko‘rish`, `Открыть страницу: ${view.name}`, `View ${view.name}`)} className="absolute inset-0 z-10" />
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
-        style={{ backgroundImage: `url('${tour.image}')` }}
-      />
+      <Image src={tour.image} alt="" fill sizes="(max-width: 900px) 50vw, 25vw" className={`object-cover ${imageClassName}`} style={{ objectPosition: "var(--home-photo-position, center)" }} />
 
       <div className="absolute inset-0 bg-gradient-to-t from-[#121716] via-[#121716]/30 to-transparent" />
 

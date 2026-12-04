@@ -1,7 +1,9 @@
 "use client";
 
+import { tourImage } from "@/features/layout/travelPresentation";
+
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,6 +60,8 @@ export default function BookingPageContent({ tour: source }: Props) {
   const lang = useLang();
   const tour = source ? localizeTour(source, lang) : undefined;
   const [step, setStep] = useState<Step>(0);
+  const previousStep = useRef(step);
+  const flowRef = useRef<HTMLElement>(null);
   const [date, setDate] = useState("");
   const [travelers, setTravelers] = useState(1);
   const [firstName, setFirstName] = useState("");
@@ -65,6 +69,18 @@ export default function BookingPageContent({ tour: source }: Props) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const previousErrors = useRef<Errors>({});
+
+  useEffect(() => {
+    const stepChanged = previousStep.current !== step;
+    previousStep.current = step;
+    const hasNewError = Object.entries(errors).some(([field, message]) => message && message !== previousErrors.current[field as Field]);
+    previousErrors.current = errors;
+    if ((!stepChanged && !hasNewError) || !window.matchMedia("(max-width: 1050px)").matches) return;
+    const target = (hasNewError ? flowRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]') : flowRef.current?.querySelector<HTMLElement>(".cp-checkout-layout")) ?? flowRef.current;
+    target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    target?.focus({ preventScroll: true });
+  }, [step, errors]);
 
   function validateTravel() {
     const next: Errors = {};
@@ -100,10 +116,10 @@ export default function BookingPageContent({ tour: source }: Props) {
   }
 
   return (
-    <main className="pb-16">
-      <section className="relative h-[232px] overflow-hidden border-b border-[var(--line-gold)] text-white" style={tour ? { backgroundImage: `url('${tour.image}')`, backgroundSize: "cover", backgroundPosition: "center 45%" } : undefined}>
+    <main ref={flowRef} tabIndex={-1} className="cp-main pb-16">
+      <section className="cp-hero relative h-[232px] overflow-hidden border-b border-[var(--line-gold)] text-white" style={tour ? { backgroundImage: `url('${tourImage(tour)}')`, backgroundSize: "cover", backgroundPosition: "center 45%" } : undefined}>
         <div className="absolute inset-0 bg-gradient-to-r from-[#121716] via-[#121716]/70 to-[#121716]/20" />
-        <div className="relative mx-auto flex h-full w-[calc(100%-160px)] flex-col justify-center">
+        <div className="cp-hero-inner relative mx-auto flex h-full w-[calc(100%-160px)] flex-col justify-center">
           <Link href="/destinations" className="mb-4 inline-flex w-fit items-center gap-2 text-[16px] font-semibold text-[#1F7071] hover:underline"><ArrowLeft size={18} /> {txt(lang, "Yo‘nalishga qaytish", "К направлению", "Back to the destination")}</Link>
           {tour && <p className="text-[13px] font-semibold uppercase tracking-[0.4em] text-[#1F7071]">{tour.country}</p>}
           <h1 className="font-serif text-[60px] leading-none">{tour ? tour.name : txt(lang, "Bron qilish", "Бронирование", "Booking")}</h1>
@@ -113,13 +129,13 @@ export default function BookingPageContent({ tour: source }: Props) {
       </section>
 
       {!tour ? (
-        <section className="mx-auto mt-12 max-w-[720px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-8 py-12 text-center">
+        <section className="cp-panel mx-auto mt-12 max-w-[720px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-8 py-12 text-center">
           <h2 className="text-[25px] font-semibold">{txt(lang, "Sayohat topilmadi", "Поездка не найдена", "Trip not found")}</h2>
           <p className="mt-3 text-[var(--muted)]">{txt(lang, "Bron qilish uchun yo‘nalishlar ro‘yxatidan mavjud sayohatni tanlang.", "Для бронирования выберите поездку из списка направлений.", "Choose an available trip from the destinations list to book.")}</p>
           <Link href="/destinations" className="gold-button mt-7 inline-flex items-center gap-2 rounded-lg px-6 py-3 font-semibold text-black">{txt(lang, "Yo‘nalishlarga qaytish", "К направлениям", "Back to destinations")} <ArrowRight size={18} /></Link>
         </section>
       ) : step === 3 ? (
-        <section className="mx-auto mt-16 max-w-[770px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-10 py-14 text-center">
+        <section className="cp-panel mx-auto mt-16 max-w-[770px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-10 py-14 text-center">
           <CheckCircle2 size={56} className="mx-auto text-[var(--accent)]" />
           <h2 className="mt-5 text-[28px] font-semibold">{txt(lang, "Demo jarayon yakunlandi", "Демопроцесс завершён", "Demo flow finished")}</h2>
           <p className="mt-4 text-[19px] text-[var(--secondary)]">{txt(lang, "Bu demo bron qilish jarayoni. Haqiqiy bron yaratilmagan.", "Это демонстрационное бронирование. Реальная бронь не создана.", "This is a demo booking flow. No real booking was created.")}</p>
@@ -127,31 +143,31 @@ export default function BookingPageContent({ tour: source }: Props) {
           <Link href="/destinations" className="gold-button mt-8 inline-flex items-center gap-2 rounded-lg px-7 py-3 font-semibold text-black">{txt(lang, "Turlarga qaytish", "К турам", "Back to tours")} <ArrowRight size={18} /></Link>
         </section>
       ) : (
-        <div className="mx-auto w-[calc(100%-160px)]">
-          <ol className="grid grid-cols-3 gap-5 py-5" aria-label={txt(lang, "Bron qilish bosqichlari", "Шаги бронирования", "Booking steps")}>
+        <div className="cp-wrap mx-auto w-[calc(100%-160px)]">
+          <ol className="cp-booking-steps grid grid-cols-3 gap-5 py-5" aria-label={txt(lang, "Bron qilish bosqichlari", "Шаги бронирования", "Booking steps")}>
             {stepCopy(lang).map(({ title, note, icon: Icon }, index) => <li key={title} className="flex items-center gap-4 border-b border-[var(--line)] pb-5">
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${index === step ? "border-[#1F7071] bg-[#1F7071] text-[#FFFFFF]" : index < step ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--line)] text-[var(--muted)]"}`}>{index < step ? <Check size={22} /> : <Icon size={21} />}</span>
               <span><strong className={`block text-[16px] ${index === step ? "text-[var(--foreground)]" : "text-[var(--secondary)]"}`}>{index + 1}. {title}</strong><small className="mt-1 block text-[14px] text-[var(--muted)]">{note}</small></span>
             </li>)}
           </ol>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_480px] items-start gap-12">
+          <div tabIndex={-1} className="grid grid-cols-[minmax(0,1fr)_480px] cp-checkout-layout items-start gap-12">
             <div className="pt-1">
               {step === 0 && <section aria-labelledby="travel-title">
                 <div className="mb-6 flex items-start gap-4"><CalendarDays className="mt-1 text-[var(--accent)]" size={32} /><div><h2 id="travel-title" className="text-[25px] font-semibold">{txt(lang, "Sayohat ma’lumotlarini tanlang", "Выберите данные поездки", "Choose the trip details")}</h2><p className="mt-1 text-[16px] text-[var(--secondary)]">{txt(lang, "O‘zingizga qulay sanani va sayohatchilar sonini kiriting", "Укажите удобную дату и число путешественников", "Enter a convenient date and the number of travelers")}</p></div></div>
-                <div className="rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-7">
+                <div className="cp-panel rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-7">
                   <label htmlFor="preferred-date" className="block text-[17px] font-semibold">{txt(lang, "Afzal ko‘rgan sayohat sanasi", "Предпочтительная дата поездки", "Preferred travel date")} <span className="text-[var(--accent)]">*</span></label>
                   <p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Bu sana uchun joy mavjudligi tasdiqlanmagan.", "Наличие мест на эту дату не подтверждено.", "Availability for this date is not confirmed.")}</p>
-                  <input id="preferred-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); clearError("date"); }} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? "date-error" : undefined} className="mt-4 h-[52px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[17px] text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />
+                  <input id="preferred-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); clearError("date"); }} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? "date-error" : undefined} className="cp-input mt-4 h-[52px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[17px] text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />
                   {errors.date && <p id="date-error" className="mt-2 text-[14px] text-[var(--booking-error)]">{errors.date}</p>}
                 </div>
-                <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-7">
+                <div className="cp-panel mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-7">
                   <h3 className="flex items-center gap-3 text-[19px] font-semibold"><Users size={23} className="text-[var(--accent)]" /> {txt(lang, "Sayohatchilar soni", "Число путешественников", "Number of travelers")} <span className="text-[var(--accent)]">*</span></h3>
                   <p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Bir jarayonda 1–5 kishi uchun hisoblang.", "В одном процессе считается от 1 до 5 человек.", "One flow covers 1–5 people.")}</p>
-                  <div className="mt-5 flex w-[190px] items-center justify-between rounded-lg border border-[var(--line-gold)] bg-[var(--input)] p-1">
-                    <button type="button" aria-label={txt(lang, "Sayohatchilar sonini kamaytirish", "Уменьшить число путешественников", "Decrease travelers")} disabled={travelers <= 1} onClick={() => { setTravelers(travelers - 1); clearError("travelers"); }} className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--hover)] disabled:opacity-40"><Minus size={18} /></button>
+                  <div className="cp-inset mt-5 flex w-[190px] items-center justify-between rounded-lg border border-[var(--line-gold)] bg-[var(--input)] p-1">
+                    <button type="button" aria-label={txt(lang, "Sayohatchilar sonini kamaytirish", "Уменьшить число путешественников", "Decrease travelers")} disabled={travelers <= 1} onClick={() => { setTravelers(travelers - 1); clearError("travelers"); }} className="cp-action flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--hover)] disabled:opacity-40"><Minus size={18} /></button>
                     <output aria-live="polite" className="text-[20px] font-semibold">{travelers}</output>
-                    <button type="button" aria-label={txt(lang, "Sayohatchilar sonini oshirish", "Увеличить число путешественников", "Increase travelers")} disabled={travelers >= 5} onClick={() => { setTravelers(travelers + 1); clearError("travelers"); }} className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--hover)] disabled:opacity-40"><Plus size={18} /></button>
+                    <button type="button" aria-label={txt(lang, "Sayohatchilar sonini oshirish", "Увеличить число путешественников", "Increase travelers")} disabled={travelers >= 5} onClick={() => { setTravelers(travelers + 1); clearError("travelers"); }} className="cp-action flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--hover)] disabled:opacity-40"><Plus size={18} /></button>
                   </div>
                   {errors.travelers && <p className="mt-2 text-[14px] text-[var(--booking-error)]">{errors.travelers}</p>}
                 </div>
@@ -159,7 +175,7 @@ export default function BookingPageContent({ tour: source }: Props) {
 
               {step === 1 && <section aria-labelledby="contact-title">
                 <div className="mb-6 flex items-start gap-4"><UserRound className="mt-1 text-[var(--accent)]" size={32} /><div><h2 id="contact-title" className="text-[25px] font-semibold">{txt(lang, "Yo‘lovchi ma’lumotlari", "Данные пассажира", "Traveler details")}</h2><p className="mt-1 text-[16px] text-[var(--secondary)]">{txt(lang, "Bog‘lanish uchun asosiy ma’lumotlarni kiriting", "Введите основные контактные данные", "Enter the main contact details")}</p></div></div>
-                <div className="grid grid-cols-2 gap-5 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-7">
+                <div className="cp-panel grid grid-cols-2 gap-5 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-7">
                   <ContactField id="first-name" label={txt(lang, "Ism", "Имя", "First name")} value={firstName} onChange={(value) => { setFirstName(value); clearError("firstName"); }} error={errors.firstName} autoComplete="given-name" />
                   <ContactField id="last-name" label={txt(lang, "Familiya", "Фамилия", "Last name")} value={lastName} onChange={(value) => { setLastName(value); clearError("lastName"); }} error={errors.lastName} autoComplete="family-name" />
                   <ContactField id="email" label="Email" value={email} onChange={(value) => { setEmail(value); clearError("email"); }} error={errors.email} type="email" autoComplete="email" />
@@ -178,24 +194,24 @@ export default function BookingPageContent({ tour: source }: Props) {
               </section>}
             </div>
 
-            <aside aria-label={txt(lang, "Tanlangan sayohat va narx", "Выбранная поездка и цена", "Selected trip and price")} className="space-y-3">
-              <div className="flex h-[126px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
-                <div role="img" aria-label={txt(lang, `${tour.name} manzarasi`, `Вид ${tour.name}`, `${tour.name} view`)} className="w-[44%] shrink-0 bg-cover bg-center" style={{ backgroundImage: `url('${tour.image}')` }} />
+            <aside aria-label={txt(lang, "Tanlangan sayohat va narx", "Выбранная поездка и цена", "Selected trip and price")} className="cp-booking-summary space-y-3">
+              <div className="cp-panel flex h-[126px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                <div role="img" aria-label={txt(lang, `${tour.name} manzarasi`, `Вид ${tour.name}`, `${tour.name} view`)} className="w-[44%] shrink-0 bg-cover bg-center" style={{ backgroundImage: `url('${tourImage(tour)}')` }} />
                 <div className="flex min-w-0 flex-col justify-center px-4"><h2 className="text-[25px] font-semibold">{tour.name}</h2><p className="mt-1 text-[15px] text-[var(--secondary)]">{tour.flag} {tour.country}</p><p className="mt-2 flex items-center gap-1.5 text-[14px] text-[var(--muted)]"><CalendarDays size={15} className="text-[var(--accent)]" /> {tour.duration}</p></div>
               </div>
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-1">
+              <div className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-1">
                 <SummaryRow icon={<MapPin size={20} />} label={txt(lang, "Yo‘nalish", "Направление", "Destination")} value={tour.name} />
                 <SummaryRow icon={<CalendarDays size={20} />} label={txt(lang, "Afzal sana", "Предпочтительная дата", "Preferred date")} value={displayDate(date, lang)} />
                 <SummaryRow icon={<Users size={20} />} label={txt(lang, "Sayohatchilar", "Путешественники", "Travelers")} value={peopleCount(lang, travelers)} last />
               </div>
-              <div className="rounded-xl border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-5">
+              <div className="cp-panel rounded-xl border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-5">
                 <h2 className="text-[20px] font-semibold">{txt(lang, "Umumiy narx", "Общая цена", "Total price")}</h2>
                 <p className="mt-2 text-[15px] text-[var(--secondary)]">{money(tour.price)} {txt(lang, "/ kishi", "/ чел.", "/ person")} × {peopleCount(lang, travelers)}</p>
                 <p aria-live="polite" className="mt-2 text-[36px] font-bold leading-none text-[var(--accent)]">{money(tour.price * travelers)}</p>
                 <p className="mt-2 text-[13px] text-[var(--muted)]">{txt(lang, "Tur narxi asosidagi hisob. Qo‘shimcha xarajatlar kiritilmagan.", "Расчёт по цене тура. Дополнительные расходы не включены.", "Calculated from the tour price. Extra costs are not included.")}</p>
-                <button type="button" onClick={continueStep} className="gold-button mt-5 flex h-[48px] w-full items-center justify-center gap-3 rounded-lg text-[16px] font-semibold text-black">{step === 2 ? txt(lang, "Demo jarayonni yakunlash", "Завершить демопроцесс", "Finish the demo") : txt(lang, "Davom etish", "Продолжить", "Continue")} <ArrowRight size={19} /></button>
+                <button type="button" onClick={continueStep} className="cp-action gold-button mt-5 flex h-[48px] w-full items-center justify-center gap-3 rounded-lg text-[16px] font-semibold text-black">{step === 2 ? txt(lang, "Demo jarayonni yakunlash", "Завершить демопроцесс", "Finish the demo") : txt(lang, "Davom etish", "Продолжить", "Continue")} <ArrowRight size={19} /></button>
               </div>
-              {step > 0 && <button type="button" onClick={() => { setErrors({}); setStep((step - 1) as Step); }} className="inline-flex items-center gap-2 px-1 py-2 text-[15px] text-[var(--accent)] hover:underline"><ArrowLeft size={17} /> {txt(lang, "Oldingi bosqichga qaytish", "Вернуться к предыдущему шагу", "Back to the previous step")}</button>}
+              {step > 0 && <button type="button" onClick={() => { setErrors({}); setStep((step - 1) as Step); }} className="cp-action inline-flex items-center gap-2 px-1 py-2 text-[15px] text-[var(--accent)] hover:underline"><ArrowLeft size={17} /> {txt(lang, "Oldingi bosqichga qaytish", "Вернуться к предыдущему шагу", "Back to the previous step")}</button>}
             </aside>
           </div>
         </div>
@@ -205,7 +221,7 @@ export default function BookingPageContent({ tour: source }: Props) {
 }
 
 function ContactField({ id, label, value, onChange, error, type = "text", autoComplete }: { id: string; label: string; value: string; onChange: (value: string) => void; error?: string; type?: string; autoComplete: string }) {
-  return <div><label htmlFor={id} className="block text-[16px] font-semibold">{label} <span className="text-[var(--accent)]">*</span></label><input id={id} type={type} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className="mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />{error && <p id={`${id}-error`} className="mt-2 text-[14px] text-[var(--booking-error)]">{error}</p>}</div>;
+  return <div><label htmlFor={id} className="block text-[16px] font-semibold">{label} <span className="text-[var(--accent)]">*</span></label><input id={id} type={type} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />{error && <p id={`${id}-error`} className="mt-2 text-[14px] text-[var(--booking-error)]">{error}</p>}</div>;
 }
 
 function SummaryRow({ icon, label, value, last = false }: { icon: React.ReactNode; label: string; value: string; last?: boolean }) {
@@ -213,5 +229,5 @@ function SummaryRow({ icon, label, value, last = false }: { icon: React.ReactNod
 }
 
 function ReviewCard({ title, rows, onEdit, editLabel }: { title: string; rows: [string, string][]; onEdit: () => void; editLabel: string }) {
-  return <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><div className="flex items-center justify-between"><h3 className="text-[19px] font-semibold">{title}</h3><button type="button" onClick={onEdit} className="text-[15px] text-[var(--accent)] underline">{editLabel}</button></div><dl className="mt-4 space-y-3">{rows.map(([label, value]) => <div key={label} className="flex justify-between gap-5 text-[16px]"><dt className="text-[var(--muted)]">{label}</dt><dd className="text-right font-medium">{value}</dd></div>)}</dl></div>;
+  return <div className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"><div className="flex items-center justify-between"><h3 className="text-[19px] font-semibold">{title}</h3><button type="button" onClick={onEdit} className="cp-action text-[15px] text-[var(--accent)] underline">{editLabel}</button></div><dl className="mt-4 space-y-3">{rows.map(([label, value]) => <div key={label} className="flex justify-between gap-5 text-[16px]"><dt className="text-[var(--muted)]">{label}</dt><dd className="text-right font-medium">{value}</dd></div>)}</dl></div>;
 }
