@@ -28,10 +28,13 @@ import {
   Wallet,
   Mail,
   Settings,
+  LogIn,
   LogOut,
   Menu,
   X,
 } from "lucide-react";
+
+const profileItemClass = "flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition-colors hover:bg-[var(--hover)] motion-reduce:transition-none";
 
 export default function Header() {
   const pathname = usePathname();
@@ -228,16 +231,18 @@ export default function Header() {
                   <ProfileItem href="/trip-builder" icon={<Compass size={16} />} text={txt(lang, "Sayohat tuzish", "Конструктор", "Trip builder")} />
                   <ProfileItem href="/admin" icon={<ClipboardList size={16} />} text={txt(lang, "Admin so‘rovlari", "Запросы админа", "Admin requests")} />
 
-                  <div className="my-1 rounded-lg bg-[var(--selected)]">
-                    <ProfileItem href="/profile" icon={<Settings size={16} />} text={txt(lang, "Sozlamalar", "Настройки", "Settings")} />
-                  </div>
+                  <ProfileItem href="/profile" icon={<Settings size={16} />} text={txt(lang, "Sozlamalar", "Настройки", "Settings")} />
 
                   {isSignedIn ? (
-                    <button type="button" onClick={() => { signOut(); setProfileOpen(false); router.push("/login"); }} className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--accent)]">
-                      <LogOut size={16} /> {txt(lang, "Chiqish", "Выйти", "Sign out")}
+                    <button
+                      type="button"
+                      onClick={() => { signOut(); setProfileOpen(false); router.push("/login"); }}
+                      className={profileItemClass + " text-[var(--booking-error)]"}
+                    >
+                      <LogOut size={16} className="shrink-0" aria-hidden="true" /> {txt(lang, "Chiqish", "Выйти", "Sign out")}
                     </button>
                   ) : (
-                    <ProfileItem href="/login" icon={<LogOut size={16} />} text={txt(lang, "Kirish", "Войти", "Sign in")} />
+                    <ProfileItem href="/login" icon={<LogIn size={16} />} text={txt(lang, "Kirish", "Войти", "Sign in")} />
                   )}
                 </div>
               </div>
@@ -259,8 +264,8 @@ function ProfileItem({
   text: string;
 }) {
   return (
-    <Link href={href} className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left hover:bg-[var(--hover)]">
-      <span className="text-[var(--accent)]">{icon}</span>
+    <Link href={href} className={profileItemClass}>
+      <span className="shrink-0 text-[var(--accent)]" aria-hidden="true">{icon}</span>
       {text}
     </Link>
   );

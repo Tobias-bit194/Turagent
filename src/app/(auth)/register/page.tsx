@@ -1,7 +1,4 @@
-import "@/features/layout/customer.css";
 import type { Metadata } from "next";
-
-import RegisterPageContent from "@/features/auth/RegisterPageContent";
 
 export const metadata: Metadata = {
   title: "Ro‘yxatdan o‘tish",
@@ -15,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  return <RegisterPageContent />;
+  return null;
 }

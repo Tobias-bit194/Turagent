@@ -1,7 +1,4 @@
-import "@/features/layout/customer.css";
 import type { Metadata } from "next";
-
-import LoginPageContent from "@/features/auth/LoginPageContent";
 
 export const metadata: Metadata = {
   title: "Kirish",
@@ -15,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginPageContent />;
+  return null;
 }

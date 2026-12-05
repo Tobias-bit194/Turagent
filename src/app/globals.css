@@ -120,16 +120,10 @@ button:disabled {
   background-color: #1A4545;
 }
 
-.auth-field,
-.auth-field:focus,
 .icon-toggle,
 [class*="border-[#1F7071]"],
 [class*="border-[var(--accent)]"] {
   border-color: #D5EBEB;
-}
-
-.auth-field:focus {
-  box-shadow: 0 0 0 1px #D5EBEB;
 }
 
 .brand-logo-light {
@@ -343,15 +337,6 @@ input[type="date"] {
 :root[data-theme="light"] .profile-switch:checked::after { background: #FFFFFF; }
 .profile-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Registration carousel: keep tour photography legible in both themes. */
-.auth-carousel-shade {
-  background: linear-gradient(180deg, rgba(18, 23, 22, 0.08) 15%, rgba(18, 23, 22, 0.2) 44%, rgba(18, 23, 22, 0.79) 100%);
-}
-
-:root[data-theme="light"] .auth-carousel-shade {
-  background: linear-gradient(180deg, rgba(18, 23, 22, 0.04) 15%, rgba(18, 23, 22, 0.16) 44%, rgba(18, 23, 22, 0.74) 100%);
-}
-
 @keyframes trip-step-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -366,7 +351,6 @@ input[type="date"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-carousel-slide { transition: none; }
   .trip-step { animation: none; }
   .trip-card { transition: none; }
 }

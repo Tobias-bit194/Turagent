@@ -58,13 +58,11 @@
 }
 :root .editorial-home .editorial-closing-banner h2 { font-style: italic; font-weight: 400; }
 :root :is(.customer-page .cp-hero,.destinations-page .catalog-hero,.special-offers-page .offers-hero) h1,
-:root .trip-builder-page .tb-title,
-:root .customer-auth .cp-auth-form h1 {
+:root .trip-builder-page .tb-title {
   font-size: clamp(40px,3.2vw,48px);
   line-height: 1.22;
 }
 :root .customer-page .cp-hero h1 span { font: inherit; letter-spacing: inherit; }
-:root .customer-auth .cp-auth-carousel h2 { font-size: clamp(48px,4.4vw,64px); line-height: 1.18; }
 
 /* Dense functional headings and card titles use the UI face. */
 :root :is(.customer-page .cp-dialog,.customer-page .cp-booking-card,.customer-page .cp-faq,.trip-builder-page,.editorial-footer,.lt-footer) :is(h2,.font-serif),
