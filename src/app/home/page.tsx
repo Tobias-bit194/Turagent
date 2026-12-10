@@ -1,44 +1,31 @@
 import type { Metadata } from "next";
 
 import "./editorial.css";
-import { TripBuilderPromo, HomeFooter, HomeClosingBanner } from "@/features/home/EditorialSections";
+import { CustomerHeader, CustomerFooter } from "@/features/layout/CustomerShell";
+import HomeExperience from "@/features/home/HomeExperience";
+import { getPageCopy, pageMetadata } from "@/services/api/pageCopy";
 
-import Header from "@/features/header/Header";
-import Hero from "@/features/hero/Hero";
-import SearchBar from "@/features/search/SearchBar";
-import Destinations from "@/features/destinations/Destinations";
-import Categories from "@/features/categories/Categories";
-import SpecialOffers from "@/features/offers/SpecialOffers";
-
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Bosh sahifa",
   description:
     "Luxury Trip bilan dunyo bo‘ylab eng yaxshi sayohatlarni toping.",
 };
+export function generateMetadata() { return pageMetadata("/home", metadata); }
 
 type Props = {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 };
 
 export default async function HomePage({
   searchParams,
 }: Props) {
-  const { q } = await searchParams;
+  const [{ q }, copy] = await Promise.all([searchParams, getPageCopy("/home")]);
 
   return (
     <div className="editorial-home">
-      <Header />
-
-      <main className="editorial-main">
-        <Hero />
-        <SearchBar />
-        <Categories />
-        <Destinations query={q || ""} />
-        <TripBuilderPromo />
-        <SpecialOffers />
-        <HomeClosingBanner />
-      </main>
-      <HomeFooter />
+      <CustomerHeader section="home" />
+      <HomeExperience query={typeof q === "string" ? q : ""} copy={copy} />
+      <CustomerFooter section="home" />
     </div>
   );
 }

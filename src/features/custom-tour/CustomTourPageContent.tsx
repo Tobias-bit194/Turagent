@@ -3,27 +3,17 @@
 import Link from "next/link";
 import { useTours } from "@/context/CatalogContext";
 import { localizeTour } from "@/i18n/content";
-import { useState } from "react";
-import { CalendarDays, Check, Compass, Minus, Plus, Send, Users } from "lucide-react";
+import { useRef, useState } from "react";
+import { CalendarDays, Check, ClipboardList, Compass, Minus, Plus, Send, Users } from "lucide-react";
 
 import { useCustomTours } from "@/context/CustomTourContext";
 import { useDemoAuth } from "@/context/DemoAuthContext";
 import { useLang } from "@/context/LanguageContext";
+import { isTravelDate, travelToday } from "@/services/travelDate";
 import { peopleCount, txt, type Lang } from "@/i18n/text";
 import { budgetIds, serviceIds, starIds, styleIds, type BudgetId, type CustomTourRequest, type ServiceId, type StarId, type StyleId } from "@/types/customTour";
 
 type Errors = Partial<Record<"destination" | "startDate" | "endDate" | "services" | "contactName" | "contactEmail" | "contactPhone", string>>;
-
-function todayLocal() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
-function validDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00`);
-  return !Number.isNaN(date.getTime()) && `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}` === value;
-}
 
 function formatWhen(value: string, lang: Lang) {
   const date = new Date(value);
@@ -75,7 +65,7 @@ export default function CustomTourPageContent() {
   const { tours } = useTours();
   const lang = useLang();
   const { profile, isSignedIn } = useDemoAuth();
-  const { requests, ready, submitRequest } = useCustomTours();
+  const { requests, ready, error: requestsError, submitRequest } = useCustomTours();
   const [destination, setDestination] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -89,7 +79,7 @@ export default function CustomTourPageContent() {
   const [email, setEmail] = useState<string | null>(null);
   const [phone, setPhone] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
-  const [notice, setNotice] = useState<"saved" | "storage" | null>(null);
+  const [notice, setNotice] = useState<"saved" | "sign-in" | "error" | null>(null);
 
   const contactName = name ?? (isSignedIn && profile ? `${profile.firstName} ${profile.lastName}` : "");
   const contactEmail = email ?? (isSignedIn && profile ? profile.email : "");
@@ -100,18 +90,26 @@ export default function CustomTourPageContent() {
     setErrors((current) => ({ ...current, services: undefined }));
   }
 
-  function submit() {
+  const requestKey = useRef<string | null>(null);
+  const sending = useRef(false);
+  const [busy, setBusy] = useState(false);
+  async function submit() {
+    if (sending.current) return;
     const next: Errors = {};
     if (!destination.trim()) next.destination = txt(lang, "Qayerga borishni yozing.", "Напишите, куда хотите поехать.", "Enter where you want to go.");
-    if (!startDate || !validDate(startDate) || startDate < todayLocal()) next.startDate = txt(lang, "Bugungi yoki keyingi boshlanish sanasini tanlang.", "Выберите сегодняшнюю или более позднюю дату начала.", "Choose today or a later start date.");
-    if (!endDate || !validDate(endDate) || (startDate && endDate < startDate)) next.endDate = txt(lang, "Tugash sanasi boshlanishdan oldin bo‘lmasin.", "Дата окончания не может быть раньше начала.", "The end date cannot be before the start date.");
+    if (!isTravelDate(startDate) || startDate < travelToday()) next.startDate = txt(lang, "Bugungi yoki keyingi boshlanish sanasini tanlang.", "Выберите сегодняшнюю или более позднюю дату начала.", "Choose today or a later start date.");
+    if (!isTravelDate(endDate) || (startDate && endDate < startDate)) next.endDate = txt(lang, "Tugash sanasi boshlanishdan oldin bo‘lmasin.", "Дата окончания не может быть раньше начала.", "The end date cannot be before the start date.");
     if (services.length === 0) next.services = txt(lang, "Kamida bitta xizmatni tanlang.", "Выберите хотя бы одну услугу.", "Choose at least one service.");
     if (!contactName.trim()) next.contactName = txt(lang, "Ismingizni kiriting.", "Введите имя.", "Enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) next.contactEmail = txt(lang, "To‘g‘ri email manzilini kiriting.", "Введите корректный email.", "Enter a valid email address.");
     if (!/^\+?[0-9\s()-]{7,20}$/.test(contactPhone.trim()) || contactPhone.replace(/\D/g, "").length < 7) next.contactPhone = txt(lang, "To‘g‘ri telefon raqamini kiriting.", "Введите корректный номер телефона.", "Enter a valid phone number.");
     setErrors(next);
     if (Object.keys(next).length > 0) return;
-    const saved = submitRequest({
+    if (!isSignedIn) { setNotice("sign-in"); return; }
+    sending.current = true;
+    setBusy(true);
+    requestKey.current ??= crypto.randomUUID();
+    const saved = await submitRequest({
       destination: destination.trim(),
       startDate,
       endDate,
@@ -124,9 +122,12 @@ export default function CustomTourPageContent() {
       contactName: contactName.trim(),
       contactEmail: contactEmail.trim(),
       contactPhone: contactPhone.trim(),
-    });
-    setNotice(saved ? "saved" : "storage");
+    }, requestKey.current);
+    setBusy(false);
+    sending.current = false;
+    setNotice(saved ? "saved" : "error");
     if (saved) {
+      requestKey.current = null;
       setDestination("");
       setStartDate("");
       setEndDate("");
@@ -158,12 +159,12 @@ export default function CustomTourPageContent() {
             <div className="mt-4 grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="custom-start" className="block text-[16px] font-semibold">{txt(lang, "Boshlanish", "Начало", "Start")} <span className="text-[var(--accent)]">*</span></label>
-                <input id="custom-start" type="date" min={todayLocal()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setErrors((current) => ({ ...current, startDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
+                <input id="custom-start" type="date" min={travelToday()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setErrors((current) => ({ ...current, startDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
                 {errors.startDate && <p className="mt-2 text-[14px] text-red-500">{errors.startDate}</p>}
               </div>
               <div>
                 <label htmlFor="custom-end" className="block text-[16px] font-semibold">{txt(lang, "Tugash", "Окончание", "End")} <span className="text-[var(--accent)]">*</span></label>
-                <input id="custom-end" type="date" min={startDate || todayLocal()} value={endDate} onChange={(event) => { setEndDate(event.target.value); setErrors((current) => ({ ...current, endDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
+                <input id="custom-end" type="date" min={startDate || travelToday()} value={endDate} onChange={(event) => { setEndDate(event.target.value); setErrors((current) => ({ ...current, endDate: undefined })); }} className="cp-input mt-2 h-[48px] w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-4 text-[16px] outline-none focus:border-[var(--accent)]" />
                 {errors.endDate && <p className="mt-2 text-[14px] text-red-500">{errors.endDate}</p>}
               </div>
             </div>
@@ -200,10 +201,10 @@ export default function CustomTourPageContent() {
               <Field id="custom-email" label="Email" value={contactEmail} error={errors.contactEmail} onChange={(value) => { setEmail(value); setErrors((current) => ({ ...current, contactEmail: undefined })); }} type="email" />
               <Field id="custom-phone" label={txt(lang, "Telefon", "Телефон", "Phone")} value={contactPhone} error={errors.contactPhone} onChange={(value) => { setPhone(value); setErrors((current) => ({ ...current, contactPhone: undefined })); }} type="tel" />
             </div>
-            <p className="mt-4 text-[14px] leading-5 text-[var(--muted)]">{txt(lang, "So‘rov serverga yuborilmaydi. U shu brauzerda saqlanadi va admin sahifasida ko‘rinadi.", "Запрос не отправляется на сервер. Он хранится в этом браузере и виден на странице администратора.", "The request is not sent to a server. It is stored in this browser and appears on the administrator page.")}</p>
-            <button type="button" onClick={submit} className="cp-action gold-button mt-4 flex h-[48px] items-center gap-2 rounded-lg px-6 text-[16px] font-semibold text-black"><Send size={16} />{txt(lang, "Adminga so‘rov yuborish", "Отправить запрос администратору", "Send the request to the administrator")}</button>
+            <button type="button" disabled={busy} onClick={() => void submit()} className="cp-action gold-button mt-4 flex h-[48px] items-center gap-2 rounded-lg px-6 text-[16px] font-semibold text-black"><Send size={16} />{txt(lang, "Adminga so‘rov yuborish", "Отправить запрос администратору", "Send the request to the administrator")}</button>
             {notice === "saved" && <p className="mt-3 text-[15px] text-[var(--accent)]">{txt(lang, "So‘rov saqlandi. Javob shu sahifadagi ro‘yxatda paydo bo‘ladi.", "Запрос сохранён. Ответ появится в списке на этой странице.", "The request is saved. The reply will appear in the list on this page.")}</p>}
-            {notice === "storage" && <p className="mt-3 text-[15px] text-red-500">{txt(lang, "Brauzer xotirasi to‘lib qolgani uchun so‘rov saqlanmadi.", "Запрос не сохранён: память браузера заполнена.", "The request was not saved because browser storage is full.")}</p>}
+            {notice === "sign-in" && <p role="status" className="mt-3 text-[var(--muted)]">{txt(lang, "So‘rov yuborish uchun hisobingizga kiring.", "Войдите в аккаунт, чтобы отправить заявку.", "Sign in to submit your request.")}</p>}
+            {notice === "error" && <p role="alert" className="mt-3 text-[var(--booking-error)]">{txt(lang, "So‘rov yuborilmadi. Qayta urinib ko‘ring.", "Не удалось отправить заявку. Попробуйте ещё раз.", "Could not submit the request. Please try again.")}</p>}
           </section>
         </div>
 
@@ -218,15 +219,22 @@ export default function CustomTourPageContent() {
             <Row label={txt(lang, "Byudjet", "Бюджет", "Budget")} value={budgetLabel(budget, lang)} />
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">{services.map((id) => <span key={id} className="rounded-full border border-[var(--line-gold)] px-3 py-1 text-[13px] text-[var(--accent)]">{serviceLabel(id, lang)}</span>)}</div>
-          <p className="mt-4 text-[14px] leading-5 text-[var(--muted)]">{txt(lang, "Bu narx emas. Admin javobida aniq taklif bo‘lmaydi, chunki haqiqiy hisob-kitob ulanmagan.", "Это не цена. В ответе администратора не будет точного предложения: реальный расчёт не подключён.", "This is not a price. The administrator reply will not include a real quote, because no pricing system is connected.")}</p>
-          <Link href="/admin" className="mt-4 inline-flex text-[15px] font-semibold text-[var(--accent)] underline-offset-4 hover:underline">{txt(lang, "Admin sahifasini ochish", "Открыть страницу администратора", "Open the administrator page")}</Link>
+          <p className="mt-4 text-[14px] text-[var(--muted)]">{txt(lang, "Byudjet miqdori so‘rovda istak sifatida ko‘rsatiladi.", "Выбранный бюджет передаётся в заявке как пожелание.", "Your selected budget is shared as a preference.")}</p>
         </aside>
       </div>
 
-      <section className="cp-wrap mx-auto mt-8 w-[calc(100%-120px)]" aria-labelledby="my-requests">
-        <h2 id="my-requests" className="text-[26px] font-semibold">{txt(lang, "Yuborilgan so‘rovlar", "Отправленные запросы", "Sent requests")}</h2>
-        {!ready ? <p className="mt-4 text-[var(--muted)]">{txt(lang, "So‘rovlar yuklanmoqda...", "Запросы загружаются...", "Requests are loading...")}</p> : requests.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-8 text-[16px] text-[var(--muted)]">{txt(lang, "Hali so‘rov yo‘q. Yuqoridagi maydonlarni to‘ldirib yuboring.", "Запросов пока нет. Заполните поля выше и отправьте.", "There are no requests yet. Fill in the fields above and send one.")}</p>
+      <section id="my-requests" className="cp-wrap mt-8 scroll-mt-5" aria-labelledby="my-requests-title">
+        <h2 id="my-requests-title" className="text-[26px]">{txt(lang, "Yuborilgan so‘rovlar", "Отправленные заявки", "Sent requests")}</h2>
+        {!ready ? <p role="status" className="mt-4 text-[var(--muted)]">{txt(lang, "So‘rovlar yuklanmoqda…", "Заявки загружаются…", "Loading requests…")}</p> : requestsError ? (
+          <p role="alert" className="cp-panel mt-4 p-6 text-[var(--booking-error)]">{txt(lang, "So‘rovlar yuklanmadi. Sahifani yangilab ko‘ring.", "Не удалось загрузить заявки. Обновите страницу.", "Could not load your requests. Refresh the page to try again.")}</p>
+        ) : requests.length === 0 ? (
+          <div className="cp-panel mt-4 flex flex-col items-center gap-3 p-8 text-center">
+            <ClipboardList size={30} className="text-[var(--accent)]" aria-hidden="true" />
+            <h3 className="text-lg">{isSignedIn ? txt(lang, "Hali so‘rov yo‘q", "Заявок пока нет", "No requests yet") : txt(lang, "Shaxsiy so‘rovlar", "Личные заявки", "Your requests")}</h3>
+            {isSignedIn ? <p className="text-[var(--muted)]">{txt(lang, "Birinchi so‘rovingizni yuborish uchun yuqoridagi shaklni to‘ldiring.", "Заполните форму выше, чтобы отправить первую заявку.", "Fill in the form above to send your first request.")}</p> : (
+              <Link href="/login" className="cp-action inline-flex items-center font-semibold">{txt(lang, "So‘rovlarni ko‘rish uchun kiring", "Войдите, чтобы посмотреть заявки", "Sign in to view your requests")}</Link>
+            )}
+          </div>
         ) : (
           <div className="mt-4 grid gap-3">{requests.map((request) => <RequestCard key={request.id} request={request} lang={lang} />)}</div>
         )}
@@ -236,7 +244,7 @@ export default function CustomTourPageContent() {
 }
 
 function Choice({ pressed, onClick, label }: { pressed: boolean; onClick: () => void; label: string }) {
-  return <button type="button" aria-pressed={pressed} onClick={onClick} className={`cp-action ${`flex h-9 items-center gap-2 rounded-lg border px-3 text-[14px] ${pressed ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}`}>{pressed && <Check size={14} />}{label}</button>;
+  return <button type="button" aria-pressed={pressed} onClick={onClick} className="cp-action flex items-center gap-2">{pressed && <Check size={14} aria-hidden="true" />}{label}</button>;
 }
 
 function Field({ id, label, value, onChange, error, type = "text" }: { id: string; label: string; value: string; onChange: (value: string) => void; error?: string; type?: string }) {
@@ -248,23 +256,26 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function RequestCard({ request, lang }: { request: CustomTourRequest; lang: Lang }) {
-  const answered = request.status === "answered";
+  const status = request.status === "closed" ? txt(lang, "Yopilgan", "Закрыта", "Closed")
+    : request.status === "answered" ? txt(lang, "Javob bor", "Есть ответ", "Replied")
+    : request.status === "in_progress" ? txt(lang, "Ko‘rib chiqilmoqda", "На рассмотрении", "In review")
+    : txt(lang, "Ko‘rib chiqish kutilmoqda", "Ожидает рассмотрения", "Awaiting review");
   return (
-    <article className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <article className="cp-panel p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 wrap-anywhere">
           <p className="text-[14px] text-[var(--muted)]">{request.id} · {formatWhen(request.createdAt, lang)}</p>
           <h3 className="mt-1 text-[22px] font-semibold">{request.destination}</h3>
           <p className="mt-1 flex items-center gap-2 text-[15px] text-[var(--secondary)]"><CalendarDays size={15} className="text-[var(--accent)]" />{request.startDate} – {request.endDate} · {peopleCount(lang, request.travelers)}</p>
         </div>
-        <span className={`rounded-md px-3 py-1.5 text-[14px] font-semibold ${answered ? "bg-[#167846] text-white" : "bg-[#1F7071] text-white"}`}>{answered ? txt(lang, "Javob bor", "Есть ответ", "Replied") : txt(lang, "Admin kutilyapti", "Ожидает администратора", "Waiting for the administrator")}</span>
+        <span className="cp-status font-semibold">{status}</span>
       </div>
       <p className="mt-3 text-[15px] text-[var(--secondary)]">{styleLabel(request.style, lang)} · {starLabel(request.stars, lang)} · {budgetLabel(request.budget, lang)}</p>
-      <div className="mt-3 flex flex-wrap gap-2">{request.services.map((id) => <span key={id} className="rounded-full border border-[var(--line)] px-3 py-1 text-[13px]">{serviceLabel(id, lang)}</span>)}</div>
-      {request.notes && <p className="mt-3 text-[15px] text-[var(--secondary)]">{request.notes}</p>}
-      <div className="cp-panel cp-inset mt-4 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-detail)] p-4">
-        <p className="text-[14px] font-semibold text-[var(--accent)]">{txt(lang, "Admin javobi", "Ответ администратора", "Administrator reply")}</p>
-        <p className="mt-2 text-[16px] leading-6">{answered ? request.adminReply : txt(lang, "Hali javob yo‘q. Admin so‘rovni ko‘rgach, javob shu yerda chiqadi.", "Ответа пока нет. Он появится здесь после просмотра администратором.", "There is no reply yet. It will appear here after the administrator reviews the request.")}</p>
+      <ul className="mt-3 flex flex-wrap gap-2">{request.services.map((id) => <li key={id} className="rounded-full bg-[var(--input)] px-3 py-1 text-[13px] text-[var(--muted)]">{serviceLabel(id, lang)}</li>)}</ul>
+      {request.notes && <p className="mt-3 wrap-anywhere text-[15px] text-[var(--secondary)]">{request.notes}</p>}
+      <div className="cp-inset mt-4 p-4">
+        <p className="text-[14px] font-semibold text-[var(--accent)]">{txt(lang, "Luxury Trip javobi", "Ответ Luxury Trip", "Luxury Trip reply")}</p>
+        <p className="mt-2 wrap-anywhere whitespace-pre-wrap">{request.adminReply || txt(lang, "Hali javob yo‘q.", "Ответа пока нет.", "No reply yet.")}</p>
         {request.repliedAt && <p className="mt-2 text-[13px] text-[var(--muted)]">{formatWhen(request.repliedAt, lang)}</p>}
       </div>
     </article>

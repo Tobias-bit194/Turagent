@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/context/LanguageContext";
-import { phrase } from "@/i18n/content";
+import { useTours } from "@/context/CatalogContext";
+import { localizeTour, phrase } from "@/i18n/content";
+import MobileSheet from "@/features/layout/MobileSheet";
 import { peopleCount, txt } from "@/i18n/text";
 import {
   MapPin,
@@ -12,13 +14,19 @@ import {
   Search,
 } from "lucide-react";
 
-export default function SearchBar() {
+export type TourSearch = { destination: string; date: string; people: string };
+
+export default function SearchBar({ mobile = false, value, onChange }: {
+  mobile?: boolean;
+  value: TourSearch;
+  onChange: (value: TourSearch) => void;
+}) {
   const router = useRouter();
   const lang = useLang();
+  const { tours } = useTours();
 
-  const [destination, setDestination] = useState("");
-  const [date, setDate] = useState("");
-  const [people, setPeople] = useState("2");
+  const { destination, date, people } = value;
+  const [open, setOpen] = useState(false);
 
   function handleSearch() {
     const params = new URLSearchParams();
@@ -33,12 +41,13 @@ export default function SearchBar() {
 
     params.set("people", people);
 
-    router.push(`/home?${params.toString()}#destinations`);
+    setOpen(false);
+    router.push(`/home?${params.toString()}#${mobile ? "mobile-destinations" : "destinations"}`);
   }
 
-  return (
-    <section aria-label={txt(lang, "Tur qidirish", "Поиск тура", "Search tours")} className="editorial-search">
-      <div className="editorial-search-row">
+  const searchLabel = txt(lang, "Tur qidirish", "Поиск тура", "Search tours");
+  const fields = (
+      <form className="editorial-search-row" onSubmit={(event) => { event.preventDefault(); handleSearch(); }}>
         <div className="editorial-search-field">
           <MapPin className="text-[var(--accent)]" size={22} />
 
@@ -48,10 +57,11 @@ export default function SearchBar() {
             <select
               aria-label={txt(lang, "Qayerga?", "Куда?", "Where?")}
               value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+              onChange={(event) => onChange({ ...value, destination: event.target.value })}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
               <option value="">{txt(lang, "Yo‘nalishni tanlang", "Выберите направление", "Choose a destination")}</option>
+              {mobile ? tours.map((tour) => <option key={tour.slug} value={tour.name}>{localizeTour(tour, lang).name}</option>) : <>
               <option value="Dubai">Dubai</option>
               <option value="Istanbul">Istanbul</option>
               <option value="Bali">Bali</option>
@@ -60,6 +70,7 @@ export default function SearchBar() {
               <option value="Maldiv">{phrase(lang, "Maldiv orollari")}</option>
               <option value="Parij">{phrase(lang, "Parij")}</option>
               <option value="Tokio">{phrase(lang, "Tokio")}</option>
+              </>}
             </select>
           </div>
         </div>
@@ -74,7 +85,7 @@ export default function SearchBar() {
               type="date"
               aria-label={txt(lang, "Qachon?", "Когда?", "When?")}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(event) => onChange({ ...value, date: event.target.value })}
               className="w-[150px] bg-transparent text-[13px] text-[var(--muted)] outline-none"
             />
           </div>
@@ -89,7 +100,7 @@ export default function SearchBar() {
             <select
               aria-label={txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}
               value={people}
-              onChange={(e) => setPeople(e.target.value)}
+              onChange={(event) => onChange({ ...value, people: event.target.value })}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
               <option value="1">{peopleCount(lang, 1)}</option>
@@ -102,14 +113,21 @@ export default function SearchBar() {
         </div>
 
         <button
-          type="button"
-          onClick={handleSearch}
+          type="submit"
           className="editorial-button editorial-search-submit"
         >
           <Search size={19} />
           {txt(lang, "Qidirish", "Искать", "Search")}
         </button>
-      </div>
-    </section>
+      </form>
   );
+
+  if (mobile) return <section className="mobile-search" aria-label={searchLabel}>
+    <button type="button" className="mobile-search-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Search size={21} /><span>{txt(lang, "Qayerga sayohat qilamiz?", "Куда отправимся?", "Where to next?")}</span><CalendarDays size={19} />
+    </button>
+    {open && <MobileSheet title={searchLabel} onClose={() => setOpen(false)}>{fields}</MobileSheet>}
+  </section>;
+
+  return <section aria-label={searchLabel} className="editorial-search">{fields}</section>;
 }

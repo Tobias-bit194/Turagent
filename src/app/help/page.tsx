@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import CustomerShell from "@/features/layout/CustomerShell";
 import HelpPageContent from "@/features/help/HelpPageContent";
+import { getPageCopy, pageMetadata } from "@/services/api/pageCopy";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Yordam markazi",
   description: "Luxury Trip yordam markazi: sayohatlarni qidirish, bron, to‘lov va hujjatlar haqidagi ko‘p so‘raladigan savollar.",
   openGraph: {
@@ -18,11 +19,13 @@ export const metadata: Metadata = {
     }],
   },
 };
+export function generateMetadata() { return pageMetadata("/help", metadata); }
 
-export default function HelpPage() {
+export default async function HelpPage() {
+  const copy = await getPageCopy("/help");
   return (
     <CustomerShell section="help">
-      <HelpPageContent />
+      <HelpPageContent copy={copy} />
     </CustomerShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/features/catalog/SafeImage";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -51,9 +51,8 @@ export default function Header() {
   const onBookings = pathname === "/bookings";
   const onHelp = pathname === "/help";
   const onHome = pathname === "/" || pathname === "/home";
-  const displayName = isSignedIn && profile ? `${profile.firstName} ${profile.lastName}` : "Demo User";
-  const displayEmail = isSignedIn && profile ? profile.email : txt(lang, "Namoyish profili", "Демонстрационный профиль", "Demo profile");
-  const initials = isSignedIn && profile ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase() : "DU";
+  const displayName = profile ? `${profile.firstName} ${profile.lastName}` : txt(lang, "Mehmon", "Гость", "Guest");
+  const initials = profile ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase() : "LT";
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -187,7 +186,7 @@ export default function Header() {
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-gold)]"
             >
               <Bell size={19} />
-              {ready && unreadCount > 0 && <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1F7071] px-0.5 text-[12px] font-bold leading-none text-[#FFFFFF]">{unreadCount}</span>}
+              {ready && unreadCount > 0 && <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--button-bottom)] px-0.5 text-[12px] font-bold leading-none text-[var(--on-button)]">{unreadCount}</span>}
             </button>
 
             {notificationsOpen && <NotificationsDropdown onClose={() => setNotificationsOpen(false)} />}
@@ -202,7 +201,7 @@ export default function Header() {
               className="header-profile-toggle flex h-11 items-center gap-2 rounded-xl border border-[var(--line-gold)] px-2"
             >
               <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[var(--avatar)] text-[var(--accent)]">
-                {avatar ? <Image src={avatar} alt="" width={32} height={32} unoptimized className="h-8 w-8 object-cover" /> : initials}
+                {avatar ? <SafeImage src={avatar} alt="" width={32} height={32} unoptimized className="h-8 w-8 object-cover" /> : initials}
               </div>
 
               <span className="text-[15px] font-bold">
@@ -218,9 +217,7 @@ export default function Header() {
                   <p className="text-[16px] font-bold">
                     {displayName}
                   </p>
-                  <p className="mt-1 text-[14px] font-bold text-[var(--muted)]">
-                    {displayEmail}
-                  </p>
+                  {profile && <p className="mt-1 text-[14px] font-bold text-[var(--muted)]">{profile.email}</p>}
                 </div>
 
                 <div className="p-2 text-[15px] font-bold">
@@ -229,7 +226,7 @@ export default function Header() {
                   <ProfileItem href="/payments" icon={<Wallet size={16} />} text={txt(lang, "To‘lovlar tarixi", "История платежей", "Payment history")} />
                   <ProfileItem href="/messages" icon={<Mail size={16} />} text={txt(lang, "Xabarlar", "Сообщения", "Messages")} />
                   <ProfileItem href="/trip-builder" icon={<Compass size={16} />} text={txt(lang, "Sayohat tuzish", "Конструктор", "Trip builder")} />
-                  <ProfileItem href="/admin" icon={<ClipboardList size={16} />} text={txt(lang, "Admin so‘rovlari", "Запросы админа", "Admin requests")} />
+                  <ProfileItem href="/custom-tour#my-requests" icon={<ClipboardList size={16} />} text={txt(lang, "So‘rovlarim", "Мои заявки", "My requests")} />
 
                   <ProfileItem href="/profile" icon={<Settings size={16} />} text={txt(lang, "Sozlamalar", "Настройки", "Settings")} />
 

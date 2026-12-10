@@ -1,5 +1,7 @@
 "use client";
 
+import { imageBackground } from "@/features/catalog/image-source";
+
 import { tourImage } from "@/features/layout/travelPresentation";
 
 import Link from "next/link";
@@ -9,8 +11,9 @@ import {
   CreditCard, Gift, Heart, Plane, SearchX, Settings, ShieldCheck,
   UserRound, X, XCircle,
 } from "lucide-react";
-import { demoBookings } from "@/data/bookings";
-import { demoPayments } from "@/data/payments";
+import { useAccountBookings } from "@/features/bookings/useAccountBookings";
+import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useBackendResource } from "@/context/useBackendResource";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
 import { useTours } from "@/context/CatalogContext";
 import { useLang } from "@/context/LanguageContext";
@@ -64,15 +67,18 @@ function matchesDate(payment: Payment, period: DateFilter) {
 
 export default function PaymentsPageContent() {
   const lang = useLang();
+  const { profile } = useDemoAuth();
+  const response = useBackendResource<(Omit<Payment, "date" | "status"> & { createdAt: string; status: "paid" | "pending" | "refunded" | "failed" })[]>(profile ? "payments" : null);
+  const payments: Payment[] = (response.data ?? []).map((row) => ({ ...row, date: row.createdAt.slice(0, 10), status: row.status === "paid" ? "successful" : row.status === "pending" ? "pending" : "cancelled" }));
   const [status, setStatus] = useState<StatusFilter>("all");
   const [period, setPeriod] = useState<DateFilter>("all");
   const [selected, setSelected] = useState<Payment | null>(null);
-  const visible = demoPayments.filter((payment) =>
+  const visible = payments.filter((payment) =>
     (status === "all" || payment.status === status) && matchesDate(payment, period),
   );
-  const successful = demoPayments.filter((payment) => payment.status === "successful").reduce((sum, payment) => sum + payment.amount, 0);
-  const pending = demoPayments.filter((payment) => payment.status === "pending").reduce((sum, payment) => sum + payment.amount, 0);
-  const cancelled = demoPayments.filter((payment) => payment.status === "cancelled").reduce((sum, payment) => sum + payment.amount, 0);
+  const successful = payments.filter((payment) => !payment.test && payment.status === "successful").reduce((sum, payment) => sum + payment.amount, 0);
+  const pending = payments.filter((payment) => !payment.test && payment.status === "pending").reduce((sum, payment) => sum + payment.amount, 0);
+  const cancelled = payments.filter((payment) => !payment.test && payment.status === "cancelled").reduce((sum, payment) => sum + payment.amount, 0);
 
   useEffect(() => {
     if (!selected) return;
@@ -127,7 +133,7 @@ export default function PaymentsPageContent() {
 
           <div className="mt-6 flex flex-wrap gap-2" aria-label={txt(lang, "To‘lov holati bo‘yicha filtrlash", "Фильтр по статусу платежа", "Filter by payment status")}>
             {filters.map(({ value, icon: Icon }) => {
-              const count = value === "all" ? demoPayments.length : demoPayments.filter((payment) => payment.status === value).length;
+              const count = value === "all" ? payments.length : payments.filter((payment) => payment.status === value).length;
               return <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)} className={`cp-action ${`flex h-[46px] items-center gap-2 rounded-lg border px-3 text-[14px] ${status === value ? "gold-button border-[#1F7071] font-semibold text-black" : "border-[var(--line)] bg-[var(--surface-detail)] hover:border-[var(--accent)]"}`}`}><Icon size={17} />{filterLabel(value, lang)} ({count})</button>;
             })}
           </div>
@@ -146,27 +152,22 @@ export default function PaymentsPageContent() {
               </div>
             )}
           </div>
-          <p className="mt-3 text-[13px] text-[var(--muted)]">{txt(lang, "Barcha yozuvlar namuna. Haqiqiy to‘lov amalga oshirilmagan.", "Все записи — образец. Реальный платёж не проводился.", "All records are samples. No real payment was made.")}</p>
         </section>
 
         <aside className="space-y-3">
           <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
             <h2 className="text-[20px] font-semibold">{txt(lang, "To‘lovlar umumiy ko‘rinishi", "Обзор платежей", "Payments overview")}</h2>
             <p className="mt-3 text-[35px] font-bold text-[var(--accent)]">{formatAmount(successful)}</p>
-            <p className="text-[15px] text-[var(--muted)]">{txt(lang, "Muvaffaqiyatli namuna to‘lovlar · USD", "Успешные образцы платежей · USD", "Successful sample payments · USD")}</p>
+            <p className="text-[15px] text-[var(--muted)]">{txt(lang, "Muvaffaqiyatli to‘lovlar · USD", "Успешные платежи · USD", "Successful payments · USD")}</p>
             <div className="mt-5 space-y-3 text-[15px]">
-              <SummaryRow icon={CheckCircle2} label={statusLabel("successful", lang)} amount={successful} color="text-[#32ce77]" />
-              <SummaryRow icon={Clock3} label={statusLabel("pending", lang)} amount={pending} color="text-[#1F7071]" />
+              <SummaryRow icon={CheckCircle2} label={statusLabel("successful", lang)} amount={successful} color="text-[var(--accent)]" />
+              <SummaryRow icon={Clock3} label={statusLabel("pending", lang)} amount={pending} color="text-[var(--muted)]" />
               <SummaryRow icon={XCircle} label={statusLabel("cancelled", lang)} amount={cancelled} color="text-[var(--muted)]" />
             </div>
           </section>
           <section className="cp-panel rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
             <h2 className="text-[20px] font-semibold">{txt(lang, "To‘lov usullari", "Способы оплаты", "Payment methods")}</h2>
-            <p className="mt-1 text-[13px] text-[var(--muted)]">{txt(lang, "Faqat ko‘rgazmali karta namunalari", "Только показательные образцы карт", "Display-only card samples")}</p>
             <div className="mt-3 divide-y divide-[var(--line-soft)]">
-              <DemoCard brand="VISA" description={txt(lang, "Visa · namuna", "Visa · образец", "Visa · sample")} note={txt(lang, "Saqlanmagan ko‘rgazmali karta", "Несохранённая показательная карта", "Unsaved display card")} color="text-[#2852a7]" />
-              <DemoCard brand="●●" description={txt(lang, "Mastercard · namuna", "Mastercard · образец", "Mastercard · sample")} note={txt(lang, "Saqlanmagan ko‘rgazmali karta", "Несохранённая показательная карта", "Unsaved display card")} color="text-[#e94d31]" />
-              <DemoCard brand="UZ" description={txt(lang, "Uzcard · namuna", "Uzcard · образец", "Uzcard · sample")} note={txt(lang, "Saqlanmagan ko‘rgazmali karta", "Несохранённая показательная карта", "Unsaved display card")} color="text-[#3164a5]" />
             </div>
           </section>
           <Link href="/special-offers" className="flex min-h-[86px] items-center gap-4 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] px-5 hover:bg-[var(--hover)]">
@@ -197,9 +198,9 @@ function PaymentRow({ payment, onDetails }: { payment: Payment; onDetails: () =>
   const tour = source ? localizeTour(source, lang) : undefined;
   const name = tour?.name ?? payment.tourSlug;
   return <article className="cp-payment-row grid min-h-[88px] grid-cols-[140px_minmax(0,1fr)_136px_156px_104px] cp-transaction-grid items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] p-1.5">
-    <Link href={`/${payment.tourSlug}`} className="block h-[76px] overflow-hidden rounded-md bg-cover bg-center" style={{ backgroundImage: `url('${tour ? tourImage(tour) : "/images/tour-placeholder.svg"}')` }} aria-label={txt(lang, `${name} tur sahifasi`, `Страница тура ${name}`, `${name} tour page`)} />
-    <div className="min-w-0"><Link href={`/${payment.tourSlug}`} className="font-semibold hover:text-[var(--accent)]">{name}</Link><p className="mt-1 truncate text-[14px] text-[var(--muted)]">{formatDate(payment.date, lang)} · {payment.id}</p><p className="mt-1 truncate text-[13px] text-[var(--muted)]">{payment.bookingId ? `${txt(lang, "Bron", "Бронь", "Booking")}: ${payment.bookingId}` : txt(lang, "Alohida namuna", "Отдельный образец", "Standalone sample")}</p></div>
-    <div><p className="text-[21px] font-semibold">{formatAmount(payment.amount)}</p><p className="mt-1 text-[13px] text-[var(--muted)]">{payment.currency} · {payment.method}</p></div>
+    <Link href={`/${payment.tourSlug}`} className="block h-[76px] overflow-hidden rounded-md bg-cover bg-center" style={{ backgroundImage: imageBackground(tour && tourImage(tour)) }} aria-label={txt(lang, `${name} tur sahifasi`, `Страница тура ${name}`, `${name} tour page`)} />
+    <div className="min-w-0"><Link href={`/${payment.tourSlug}`} className="font-semibold hover:text-[var(--accent)]">{name}</Link><p className="mt-1 truncate text-[14px] text-[var(--muted)]">{formatDate(payment.date, lang)} · {payment.id}</p>{payment.bookingId && <p className="mt-1 truncate text-[13px] text-[var(--muted)]">{txt(lang, "Bron", "Бронь", "Booking")}: {payment.bookingId}</p>}</div>
+    <div><p className="text-[21px] font-semibold">{formatAmount(payment.amount)}</p><p className="mt-1 text-[13px] text-[var(--muted)]">{payment.currency} · {payment.method + (payment.test ? " · Test" : "")}</p></div>
     <span className={`inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-2 text-[13px] font-semibold ${payment.status === "successful" ? "payments-status-success" : payment.status === "pending" ? "payments-status-pending" : "payments-status-cancelled"}`}>{payment.status === "successful" ? <CheckCircle2 size={17} /> : payment.status === "pending" ? <Clock3 size={17} /> : <XCircle size={17} />}{statusLabel(payment.status, lang)}</span>
     <button type="button" onClick={onDetails} className="cp-action flex items-center justify-center gap-2 rounded-md border border-[var(--line-gold)] px-2 py-2 text-[14px] font-semibold text-[var(--accent)] hover:bg-[var(--hover)]">{txt(lang, "Batafsil", "Подробнее", "Details")} <ArrowRight size={16} /></button>
   </article>;
@@ -209,29 +210,26 @@ function SummaryRow({ icon: Icon, label, amount, color }: { icon: typeof CreditC
   return <div className="flex items-center gap-2"><Icon size={22} className={color} /><span className="text-[var(--secondary)]">{label}</span><strong className="ml-auto">{formatAmount(amount)}</strong></div>;
 }
 
-function DemoCard({ brand, description, note, color }: { brand: string; description: string; note: string; color: string }) {
-  return <div className="flex items-center gap-3 py-2"><span className={`flex h-10 w-[60px] items-center justify-center rounded bg-white text-[20px] font-black italic ${color}`}>{brand}</span><div><p className="text-[15px] font-medium">{description}</p><p className="text-[13px] text-[var(--muted)]">{note}</p></div></div>;
-}
-
 function PaymentModal({ payment, onClose }: { payment: Payment; onClose: () => void }) {
   const { getTour } = useTours();
   const lang = useLang();
   const source = getTour(payment.tourSlug);
   const tour = source ? localizeTour(source, lang) : undefined;
-  const booking = demoBookings.find((item) => item.id === payment.bookingId);
+  const { data: bookings } = useAccountBookings();
+  const booking = bookings.find((item) => item.id === payment.bookingId);
   return <div className="cp-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title" className="cp-dialog w-full max-w-[510px] rounded-xl border border-[var(--line-gold)] bg-[var(--surface-raised)] shadow-2xl">
-      <div className="flex items-start justify-between border-b border-[var(--line)] px-6 py-5"><div><h2 id="payment-dialog-title" className="text-xl font-semibold">{txt(lang, "To‘lov tafsilotlari", "Детали платежа", "Payment details")}</h2><p className="mt-1 text-[14px] text-[var(--muted)]">{txt(lang, "Demonstratsiya yozuvi", "Демонстрационная запись", "Demonstration record")}</p></div><button type="button" onClick={onClose} aria-label={txt(lang, "Yopish", "Закрыть", "Close")} className="cp-action rounded-md p-1 hover:bg-[var(--hover)]"><X size={22} /></button></div>
+      <div className="flex items-start justify-between border-b border-[var(--line)] px-6 py-5"><div><h2 id="payment-dialog-title" className="text-xl font-semibold">{txt(lang, "To‘lov tafsilotlari", "Детали платежа", "Payment details")}</h2><p className="mt-1 text-[14px] text-[var(--muted)]">{payment.test ? txt(lang, "Test yozuvi", "Тестовая операция", "Test transaction") : ""}</p></div><button type="button" onClick={onClose} aria-label={txt(lang, "Yopish", "Закрыть", "Close")} className="cp-action rounded-md p-1 hover:bg-[var(--hover)]"><X size={22} /></button></div>
       <dl className="grid grid-cols-2 gap-x-5 gap-y-5 px-6 py-6 text-[15px]">
         <Detail label={txt(lang, "Tranzaksiya raqami", "Номер транзакции", "Transaction number")} value={payment.id} />
         <Detail label={txt(lang, "Sana", "Дата", "Date")} value={formatDate(payment.date, lang)} />
         <Detail label={txt(lang, "Yo‘nalish", "Направление", "Destination")} value={tour?.name ?? "—"} />
         <Detail label={txt(lang, "Summa va valyuta", "Сумма и валюта", "Amount and currency")} value={`${formatAmount(payment.amount)} ${payment.currency}`} />
         <Detail label={txt(lang, "Holat", "Статус", "Status")} value={statusLabel(payment.status, lang)} />
-        <Detail label={txt(lang, "To‘lov usuli", "Способ оплаты", "Payment method")} value={payment.method} />
-        <Detail label={txt(lang, "Bog‘langan bron", "Связанная бронь", "Linked booking")} value={booking?.id ?? txt(lang, "Bog‘lanmagan alohida namuna", "Отдельный образец без связи", "Unlinked standalone sample")} />
+        <Detail label={txt(lang, "To‘lov usuli", "Способ оплаты", "Payment method")} value={payment.method + (payment.test ? " · Test" : "")} />
+        <Detail label={txt(lang, "Bog‘langan bron", "Связанная бронь", "Linked booking")} value={booking?.id ?? payment.bookingId ?? "—"} />
       </dl>
-      <div className="border-t border-[var(--line)] px-6 py-4"><p className="text-[14px] text-[var(--muted)]">{txt(lang, "Bu ma’lumotlar namuna. Haqiqiy moliyaviy operatsiya bajarilmagan.", "Это образец. Реальная финансовая операция не выполнялась.", "These details are a sample. No real financial transaction was made.")}</p>{tour && <Link href={`/${tour.slug}`} className="mt-3 inline-flex items-center gap-2 text-[15px] text-[var(--accent)] hover:underline">{txt(lang, "Tur sahifasi", "Страница тура", "Tour page")} <Plane size={15} /></Link>}</div>
+      <div className="border-t border-[var(--line)] px-6 py-4"><p className="text-[14px] text-[var(--muted)]">{payment.test ? txt(lang, "Test to‘lovi.", "Тестовый платёж.", "Test payment.") : ""}</p>{tour && <Link href={`/${tour.slug}`} className="mt-3 inline-flex items-center gap-2 text-[15px] text-[var(--accent)] hover:underline">{txt(lang, "Tur sahifasi", "Страница тура", "Tour page")} <Plane size={15} /></Link>}</div>
     </section>
   </div>;
 }

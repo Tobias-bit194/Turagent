@@ -32,12 +32,12 @@
 .editorial-home .editorial-search-submit { min-height: 64px; font-size: 16px; border-radius: 16px; }
 .editorial-home :is(.editorial-categories,.editorial-destinations,.editorial-trip-promo,.editorial-offers,.editorial-closing) { width: var(--editorial-width); margin-inline: auto; }
 .editorial-home .editorial-categories { padding: 32px 0 56px; }
-.editorial-home .editorial-category-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
-.editorial-home .editorial-category { min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 16px 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--control-shadow); transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease; }
+.editorial-home .editorial-category-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.editorial-home .editorial-category { min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 16px 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--control-shadow); transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease; }
 .editorial-home .editorial-category:hover { transform: translateY(-4px); background: var(--surface-highlight); box-shadow: var(--editorial-shadow); }
 .editorial-home .editorial-category svg { width: 30px; height: 30px; stroke-width: 1.65; transition: transform 220ms ease; }
 .editorial-home .editorial-category:hover svg { transform: translateY(-2px); }
-.editorial-home .editorial-category span { font-weight: 600; font-size: 14px; line-height: 1.45; }
+.editorial-home .editorial-category span { font-weight: 600; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .editorial-home .editorial-destinations { display: grid; grid-template-columns: minmax(220px, .76fr) minmax(0, 2.6fr); gap: 32px; align-items: center; padding: 0 0 64px; }
 .editorial-home .editorial-destination-intro h2, .editorial-home .editorial-section-title { font: 500 clamp(28px, 2.3vw, 36px)/1.16 var(--font-heading); letter-spacing: -.025em; margin: 12px 0 16px; text-wrap: balance; }
 .editorial-home .editorial-destination-intro > .editorial-eyebrow { color: var(--accent); letter-spacing: .14em; }

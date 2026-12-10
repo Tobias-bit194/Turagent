@@ -7,7 +7,7 @@ export type ServiceId = (typeof serviceIds)[number];
 export type StyleId = (typeof styleIds)[number];
 export type StarId = (typeof starIds)[number];
 export type BudgetId = (typeof budgetIds)[number];
-export type RequestStatus = "pending" | "answered";
+export type RequestStatus = "pending" | "new" | "in_progress" | "closed" | "answered";
 
 export type CustomTourRequest = {
   id: string;

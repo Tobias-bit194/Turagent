@@ -28,9 +28,9 @@ export default function FavoriteButton({ slug, name, className = "", iconSize = 
       aria-pressed={saved}
       title={action}
       onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggleFavorite(slug); }}
-      className={`flex items-center justify-center rounded-full border border-white/30 bg-[#121716]/70 text-white shadow-lg transition-colors hover:border-[#1F7071] hover:text-[#1F7071] disabled:opacity-60 ${className}`}
+      className={`flex items-center justify-center rounded-full bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[var(--control-shadow)] transition-colors hover:bg-[var(--selected)] hover:text-[var(--accent)] disabled:opacity-60 aria-pressed:bg-[var(--favorite-selected)] ${className}`}
     >
-      <Heart size={iconSize} fill={saved ? "#ef4444" : "none"} className={saved ? "text-[#ef4444]" : ""} />
+      <Heart size={iconSize} className={saved ? "fill-current text-[var(--favorite-active)]" : undefined} />
     </button>
   );
 }

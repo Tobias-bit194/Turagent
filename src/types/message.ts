@@ -10,4 +10,5 @@ export type TravelMessage = {
   initialUnread: boolean;
   tourSlug?: string;
   bookingId?: string;
+  threadId?: string;
 };

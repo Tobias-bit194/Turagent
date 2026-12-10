@@ -16,3 +16,9 @@ export function mockServicesResourceUrl(resource: "hotels" | "transport") {
   if (url.protocol !== "https:") throw new Error("API_INVALID_URL");
   return url.toString();
 }
+
+export function catalogResourceUrl(resource: "tours" | "flights" | "hotels" | "transport") {
+  const backend = process.env.BACKEND_API_BASE_URL?.trim();
+  if (backend) return backend.replace(/\/+$/, "") + "/catalog/" + resource;
+  return resource === "tours" || resource === "flights" ? mockResourceUrl(resource) : mockServicesResourceUrl(resource);
+}

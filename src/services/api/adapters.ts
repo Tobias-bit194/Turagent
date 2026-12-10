@@ -1,3 +1,4 @@
+import { imageSource } from "@/features/catalog/image-source";
 import type { Tour } from "@/types/tour";
 import type { Flight } from "@/types/flight";
 
@@ -17,12 +18,14 @@ function number(row: Record<string, unknown>, key: string) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new Error(`API_INVALID_${key}`);
   return value;
 }
-export function imageUrl(value: unknown) {
-  if (typeof value !== "string" || !value.trim()) return "";
-  try { return new URL(value).protocol === "https:" ? value : ""; } catch { return ""; }
-}
+export const imageUrl = imageSource;
 function unique<T>(rows: T[], key: (row: T) => string) {
   if (new Set(rows.map(key)).size !== rows.length) throw new Error("API_DUPLICATE_IDENTIFIER");
+}
+function translations(value: unknown) {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as Record<string, unknown>;
+  return { uz: typeof row.uz === "string" ? row.uz : undefined, ru: typeof row.ru === "string" ? row.ru : undefined, en: typeof row.en === "string" ? row.en : undefined };
 }
 export function parseTours(value: unknown): Tour[] {
   if (!Array.isArray(value)) throw new Error("API_INVALID_COLLECTION");
@@ -33,10 +36,11 @@ export function parseTours(value: unknown): Tour[] {
     if (row.galleryImages !== undefined && (!Array.isArray(row.galleryImages) || !row.galleryImages.every((url) => typeof url === "string"))) throw new Error("API_INVALID_GALLERY");
     if (row.badge !== undefined && typeof row.badge !== "string") throw new Error("API_INVALID_BADGE");
     return {
-      id: string(row, "id"), slug, name: string(row, "name"), country: string(row, "country"),
-      flag: string(row, "flag"), price: number(row, "price"), image: imageUrl(row.image) || "/images/tour-placeholder.svg",
+      id: string(row, "id"), slug, available: typeof row.available === "boolean" ? row.available : undefined, name: string(row, "name"), country: string(row, "country"),
+      flag: typeof row.flag === "string" ? row.flag : "", price: number(row, "price"), image: imageUrl(row.image) || "/images/tour-placeholder.svg",
       galleryImages: (row.galleryImages as string[] | undefined ?? []).map(imageUrl).filter(Boolean),
       description: typeof row.description === "string" ? row.description : "",
+      preferCatalogImage: row.preferCatalogImage === true, nameTranslations: translations(row.nameTranslations), descriptionTranslations: translations(row.descriptionTranslations),
       duration: typeof row.duration === "string" ? row.duration : "",
       category: typeof row.category === "string" ? row.category : "",
       badge: typeof row.badge === "string" ? row.badge.trim() || undefined : undefined,

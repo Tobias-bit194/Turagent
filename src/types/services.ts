@@ -12,7 +12,7 @@ type ServiceRecord = {
   available: boolean;
 };
 export type Hotel = ServiceRecord & {
-  type: "hotel" | "hostel";
+  type: "hotel" | "hostel" | "apartment" | "villa";
   pricePerNight: number;
   amenities: string[];
   address?: string;
@@ -20,7 +20,7 @@ export type Hotel = ServiceRecord & {
   stars?: number;
 };
 export type Transport = ServiceRecord & {
-  type: "transfer" | "taxi" | "car_rental";
+  type: "transfer" | "taxi" | "car_rental" | "other";
   vehicle?: string;
   price: number;
   priceType: "per_trip" | "per_day";

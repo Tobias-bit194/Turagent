@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import { CustomerHeader, CustomerFooter } from "@/features/layout/CustomerShell";
 import OffersCatalog from "@/features/offers/OffersCatalog";
-import { HomeFooter } from "@/features/home/EditorialSections";
+import { getPageCopy, pageMetadata } from "@/services/api/pageCopy";
 import "./special-offers.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Maxsus takliflar",
   description: "Luxury Trip sayohat takliflarini yo‘nalish va tur bo‘yicha ko‘ring, narxiga qarab saralang.",
   openGraph: {
@@ -20,13 +20,15 @@ export const metadata: Metadata = {
     }],
   },
 };
+export function generateMetadata() { return pageMetadata("/special-offers", metadata); }
 
-export default function SpecialOffersPage() {
+export default async function SpecialOffersPage() {
+  const copy = await getPageCopy("/special-offers");
   return (
     <div className="special-offers-page">
-      <Header />
-      <OffersCatalog />
-      <HomeFooter />
+      <CustomerHeader section="special-offers" />
+      <OffersCatalog copy={copy} />
+      <CustomerFooter section="special-offers" />
     </div>
   );
 }

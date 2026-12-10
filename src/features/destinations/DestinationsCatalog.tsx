@@ -12,6 +12,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import MobileSheet from "@/features/layout/MobileSheet";
+import { useCompactLayout } from "@/features/layout/useCompactLayout";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
 import { useTours } from "@/context/CatalogContext";
 import CatalogTourCard from "./CatalogTourCard";
@@ -20,19 +22,22 @@ import { homeImages } from "@/data/home-images";
 import { useLang } from "@/context/LanguageContext";
 import { phrase, tourSearchText } from "@/i18n/content";
 import { txt } from "@/i18n/text";
+import type { PageCopy } from "@/services/api/pageCopy";
 
 type Props = {
   initialQuery: string;
   initialCategory: string;
+  copy: PageCopy;
 };
 
 type SortOrder = "default" | "price-asc" | "price-desc" | "name";
+type Filters = { countries: string[]; categories: string[]; price: number | null };
 
 
 
 
 
-export default function DestinationsCatalog({ initialQuery, initialCategory }: Props) {
+export default function DestinationsCatalog({ initialQuery, initialCategory, copy }: Props) {
   const { tours, loading, error: catalogError } = useTours();
   const initialSelectedCategory = initialCategory === "Dam olish turlari"
     ? "Dam olish"
@@ -54,7 +59,8 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
   const [view, setView] = useState<"grid" | "list">("grid");
   const [pageSize, setPageSize] = useState(8);
   const [page, setPage] = useState(1);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filterDraft, setFilterDraft] = useState<Filters | null>(null);
+  const compact = useCompactLayout();
   const lang = useLang();
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -63,17 +69,29 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
     setPage(1);
   }
 
-  function toggleCountry(country: string) {
-    setSelectedCountries((current) => current.includes(country)
-      ? current.filter((item) => item !== country)
-      : [...current, country]);
+  const editingFilters = compact ? filterDraft : null;
+  const filterCountries = editingFilters?.countries ?? selectedCountries;
+  const filterCategories = editingFilters?.categories ?? selectedCategories;
+  const filterPrice = editingFilters ? editingFilters.price ?? priceCeiling : maxPrice;
+
+  function toggleFilter(field: "countries" | "categories", value: string) {
+    const current = field === "countries" ? filterCountries : filterCategories;
+    const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
+    if (editingFilters) {
+      setFilterDraft({ ...editingFilters, [field]: next });
+      return;
+    }
+    if (field === "countries") setSelectedCountries(next);
+    else setSelectedCategories(next);
     setPage(1);
   }
 
-  function toggleCategory(category: string) {
-    setSelectedCategories((current) => current.includes(category)
-      ? current.filter((item) => item !== category)
-      : [...current, category]);
+  function applyFilters() {
+    if (!editingFilters) return;
+    setSelectedCountries(editingFilters.countries);
+    setSelectedCategories(editingFilters.categories);
+    setMaxPrice(editingFilters.price);
+    setFilterDraft(null);
     setPage(1);
   }
 
@@ -104,16 +122,76 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
   const pageCount = Math.max(1, Math.ceil(sortedTours.length / pageSize));
   const visibleTours = sortedTours.slice((page - 1) * pageSize, page * pageSize);
 
+  const filterLabel = txt(lang, "Filtrlar", "Фильтры", "Filters");
+  const activeFilterCount = selectedCountries.length + selectedCategories.length + Number(priceLimit !== null);
+  const filterFields = <>
+    <fieldset className="catalog-filter-group">
+      <legend className="sr-only">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</legend>
+      <h3 className="mb-2 text-base font-semibold">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</h3>
+      <div className="catalog-check-options">
+        {countries.map((country) => (
+          <label key={country} className="catalog-check">
+            <input
+              type="checkbox"
+              checked={filterCountries.includes(country)}
+              onChange={() => toggleFilter("countries", country)}
+              className="catalog-checkbox"
+            />
+            <span className="catalog-country-name">{phrase(lang, country)} ({tours.filter((tour) => tour.country === country).length})</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset className="catalog-filter-group">
+      <legend className="sr-only">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</legend>
+      <h3 className="mb-2 text-base font-semibold">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</h3>
+      <div className="catalog-check-options">
+        {categories.map((category) => (
+          <label key={category} className="catalog-check">
+            <input
+              type="checkbox"
+              checked={filterCategories.includes(category)}
+              onChange={() => toggleFilter("categories", category)}
+              className="catalog-checkbox"
+            />
+            {phrase(lang, category)} ({tours.filter((tour) => tour.category === category).length})
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div className="catalog-price-filter">
+      <label htmlFor="sidebar-price" className="text-base font-semibold">{txt(lang, "Eng yuqori narx", "Максимальная цена", "Highest price")}</label>
+      <input
+        id="sidebar-price"
+        type="range"
+        min="0"
+        max={priceCeiling}
+        step="1"
+        value={filterPrice}
+        style={{ "--price-progress": `${(filterPrice / priceCeiling) * 100}%` } as CSSProperties}
+        onChange={(event) => {
+            const price = Number(event.target.value);
+            if (editingFilters) setFilterDraft({ ...editingFilters, price });
+            else { setMaxPrice(price); setPage(1); }
+          }}
+        className="catalog-range"
+      />
+      <p className="text-center text-sm text-[var(--secondary)]">$0 – ${filterPrice.toLocaleString("en-US")}</p>
+    </div>
+  </>;
+
   return (
     <main>
       <section className="catalog-hero">
-        <Image src={homeImages.hero} alt="" fill priority sizes="100vw" className="catalog-hero-photo" />
+        <Image src={homeImages.hero} alt="" fill loading="lazy" sizes="100vw" className="catalog-hero-photo" />
         <div className="catalog-hero-shade" aria-hidden="true" />
         <div className="catalog-hero-content">
           <div>
             <p className="catalog-eyebrow">— LUXURY TRIP</p>
-            <h1>{txt(lang, "Yo‘nalishlar", "Направления", "Destinations")}</h1>
-            <p className="catalog-hero-description">{txt(lang, "Dunyoning eng go‘zal maskanlariga sayohat qiling", "Путешествуйте в самые красивые места мира", "Travel to the world’s most beautiful places")}</p>
+            <h1>{copy.hero || txt(lang, "Yo‘nalishlar", "Направления", "Destinations")}</h1>
+            <p className="catalog-hero-description">{copy.description || txt(lang, "Dunyoning eng go‘zal maskanlariga sayohat qiling", "Путешествуйте в самые красивые места мира", "Travel to the world’s most beautiful places")}</p>
           </div>
           <div className="catalog-hero-count">
             <MapPin size={26} />
@@ -181,15 +259,13 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
               {priceChoices.map((price) => <option key={price} value={price}>$0 – ${price.toLocaleString("en-US")}</option>)}
             </select>
           </label>
-          <button type="submit" className="catalog-submit">
-            <Search size={19} /> {txt(lang, "Qidirish", "Искать", "Search")}
+          <button type="submit" className="catalog-submit" aria-label={txt(lang, "Qidirish", "Искать", "Search")}>
+            <Search size={19} /> <span>{txt(lang, "Qidirish", "Искать", "Search")}</span>
           </button>
         </form>
         <div className="catalog-layout">
-          <button type="button" className="catalog-filter-toggle" aria-expanded={filtersOpen} aria-controls="catalog-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}>
-            <SlidersHorizontal size={20} /> {txt(lang, "Filtrlar", "Фильтры", "Filters")}
-          </button>
-          <aside id="catalog-filter-panel" data-open={filtersOpen} className="catalog-filters">
+
+          {!compact && <aside id="catalog-filter-panel" className="catalog-filters">
             <div className="catalog-filter-heading">
               <h2 className="flex items-center gap-2 text-[19px] font-semibold">
                 <SlidersHorizontal size={18} className="text-[var(--accent)]" /> {txt(lang, "Filtrlar", "Фильтры", "Filters")}
@@ -198,65 +274,25 @@ export default function DestinationsCatalog({ initialQuery, initialCategory }: P
                 <RotateCcw size={13} /> {txt(lang, "Tozalash", "Сбросить", "Reset")}
               </button>
             </div>
-
-            <fieldset className="catalog-filter-group">
-              <legend className="sr-only">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</legend>
-              <h3 className="mb-2 text-base font-semibold">{txt(lang, "Mamlakatlar", "Страны", "Countries")}</h3>
-              <div className="catalog-check-options">
-                {countries.map((country) => (
-                  <label key={country} className="catalog-check">
-                    <input
-                      type="checkbox"
-                      checked={selectedCountries.includes(country)}
-                      onChange={() => toggleCountry(country)}
-                      className="catalog-checkbox"
-                    />
-                    <span className="catalog-country-name">{phrase(lang, country)} ({tours.filter((tour) => tour.country === country).length})</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className="catalog-filter-group">
-              <legend className="sr-only">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</legend>
-              <h3 className="mb-2 text-base font-semibold">{txt(lang, "Tur turi", "Тип тура", "Tour type")}</h3>
-              <div className="catalog-check-options">
-                {categories.map((category) => (
-                  <label key={category} className="catalog-check">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category)}
-                      onChange={() => toggleCategory(category)}
-                      className="catalog-checkbox"
-                    />
-                    {phrase(lang, category)} ({tours.filter((tour) => tour.category === category).length})
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="catalog-price-filter">
-              <label htmlFor="sidebar-price" className="text-base font-semibold">{txt(lang, "Eng yuqori narx", "Максимальная цена", "Highest price")}</label>
-              <input
-                id="sidebar-price"
-                type="range"
-                min="0"
-                max={priceCeiling}
-                step="1"
-                value={maxPrice}
-                style={{ "--price-progress": `${(maxPrice / priceCeiling) * 100}%` } as CSSProperties}
-                onChange={(event) => { setMaxPrice(Number(event.target.value)); setPage(1); }}
-                className="catalog-range"
-              />
-              <p className="text-center text-sm text-[var(--secondary)]">$0 – ${maxPrice.toLocaleString("en-US")}</p>
-            </div>
-          </aside>
+            {filterFields}
+          </aside>}
+          {editingFilters && <MobileSheet title={filterLabel} onClose={() => setFilterDraft(null)}
+            footer={<>
+              <button type="button" className="mobile-secondary-action" onClick={() => setFilterDraft({ countries: [], categories: [], price: null })}>{txt(lang, "Tozalash", "Сбросить", "Reset")}</button>
+              <button type="button" className="gold-button mobile-primary-action" onClick={applyFilters}>{txt(lang, "Qo‘llash", "Применить", "Apply")}</button>
+            </>}>
+            {filterFields}
+          </MobileSheet>}
 
           <div className="catalog-results">
 
             <div className="catalog-results-heading">
-              <h2 className="text-[21px] font-semibold">{txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
+              <h2 className="catalog-results-count text-[21px] font-semibold">{txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
               <div className="catalog-results-controls">
+                <button type="button" className="catalog-filter-toggle" aria-haspopup="dialog"
+                  onClick={() => setFilterDraft({ countries: selectedCountries, categories: selectedCategories, price: priceLimit })}>
+                  <SlidersHorizontal size={19} /> {filterLabel}{activeFilterCount > 0 && <span className="catalog-filter-count">{activeFilterCount}</span>}
+                </button>
                 <label className="catalog-sort">
                   {txt(lang, "Saralash:", "Сортировка:", "Sort:")}
                   <select

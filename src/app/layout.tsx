@@ -1,6 +1,6 @@
 import { CatalogProvider } from "@/context/CatalogContext";
 import "@/features/catalog/catalog.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { MessagesProvider } from "@/context/MessagesContext";
@@ -9,6 +9,9 @@ import { DemoAuthProvider } from "@/context/DemoAuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import "./globals.css";
 import "@/features/layout/responsive.css";
+import "@/features/layout/mobile.css";
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const headingFont = Playfair_Display({
   variable: "--font-playfair",
@@ -70,7 +73,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body><LanguageProvider><CatalogProvider><FavoritesProvider><MessagesProvider><DemoAuthProvider><CustomTourProvider>{children}</CustomTourProvider></DemoAuthProvider></MessagesProvider></FavoritesProvider></CatalogProvider></LanguageProvider></body>
+      <body><LanguageProvider><CatalogProvider backendEnabled={Boolean(process.env.BACKEND_API_BASE_URL)}><DemoAuthProvider><FavoritesProvider><MessagesProvider><CustomTourProvider>{children}</CustomTourProvider></MessagesProvider></FavoritesProvider></DemoAuthProvider></CatalogProvider></LanguageProvider></body>
     </html>
   );
 }

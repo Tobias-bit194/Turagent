@@ -9,12 +9,12 @@ import { parseHotels, parseTransport } from "@/services/api/serviceAdapters";
 import type { Hotel, Transport } from "@/types/services";
 
 type Resource<T> = { data: T[]; loading: boolean; error: boolean; retry: () => void };
-const ToursContext = createContext<Resource<Tour> | null>(null);
+const ToursContext = createContext<(Resource<Tour> & { backendEnabled: boolean }) | null>(null);
 const FlightsContext = createContext<Resource<Flight> | null>(null);
 const HotelsContext = createContext<Resource<Hotel> | null>(null);
 const TransportContext = createContext<Resource<Transport> | null>(null);
 
-function useResource<T>(url: string, parse: (value: unknown) => T[], enabled = true): Resource<T> {
+function useResource<T>(url: string, parse: (value: unknown) => T[], enabled = true, resourceVersion = ""): Resource<T> {
   const [state, setState] = useState({ data: [] as T[], loading: true, error: false });
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => { setState({ data: [], loading: true, error: false }); setAttempt((n) => n + 1); }, []);
@@ -29,14 +29,14 @@ function useResource<T>(url: string, parse: (value: unknown) => T[], enabled = t
       .catch(() => { if (active) setState({ data: [], loading: false, error: true }); })
       .finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
-  }, [url, parse, attempt, enabled]);
+  }, [url, parse, attempt, enabled, resourceVersion]);
   return { ...state, retry };
 }
 
-export function CatalogProvider({ children }: { children: React.ReactNode }) {
+export function CatalogProvider({ children, backendEnabled }: { children: React.ReactNode; backendEnabled: boolean }) {
   const pathname = usePathname();
-  const value = useResource("/api/tours", parseTours, !["/admin", "/login", "/register"].includes(pathname));
-  return <ToursContext.Provider value={value}>{children}</ToursContext.Provider>;
+  const value = useResource("/api/tours", parseTours, !["/admin", "/login", "/register"].includes(pathname), pathname);
+  return <ToursContext.Provider value={{ ...value, backendEnabled }}>{children}</ToursContext.Provider>;
 }
 export function FlightsProvider({ children }: { children: React.ReactNode }) {
   const value = useResource("/api/flights", parseFlights);
@@ -54,8 +54,9 @@ export function useFlights() {
 }
 
 export function ServicesProvider({ children }: { children: React.ReactNode }) {
-  const hotels = useResource("/api/hotels", parseHotels);
-  const transport = useResource("/api/transport", parseTransport);
+  const enabled = !useTours().backendEnabled;
+  const hotels = useResource("/api/hotels", parseHotels, enabled);
+  const transport = useResource("/api/transport", parseTransport, enabled);
   return <HotelsContext.Provider value={hotels}><TransportContext.Provider value={transport}>{children}</TransportContext.Provider></HotelsContext.Provider>;
 }
 export function useHotels() {

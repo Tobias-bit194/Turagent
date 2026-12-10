@@ -5,15 +5,14 @@ import { useState } from "react";
 
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
-import { useTours } from "@/context/CatalogContext";
+import type { Tour } from "@/types/tour";
 import HomeTourCard from "@/features/home/HomeTourCard";
 import { homeImages } from "@/data/home-images";
 
 import { useLang } from "@/context/LanguageContext";
 import { txt } from "@/i18n/text";
 
-export default function SpecialOffers() {
-  const { tours } = useTours();
+export default function SpecialOffers({ tours }: { tours: Tour[] }) {
   const lang = useLang();
   const [offerPage, setOfferPage] = useState(0);
   const order = ["dubai-detail-page", "maldives-detail-page", "paris-detail-page", "tokyo-detail-page"];

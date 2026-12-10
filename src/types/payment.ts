@@ -9,4 +9,5 @@ export type Payment = {
   date: string;
   status: PaymentStatus;
   method: string;
+  test?: boolean;
 };

@@ -11,4 +11,8 @@ export type Tour = {
   duration: string;
   category: string;
   badge?: string;
+  available?: boolean;
+  preferCatalogImage?: boolean;
+  nameTranslations?: Partial<Record<"uz" | "ru" | "en", string>>;
+  descriptionTranslations?: Partial<Record<"uz" | "ru" | "en", string>>;
 };

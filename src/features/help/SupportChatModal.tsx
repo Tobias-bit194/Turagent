@@ -7,14 +7,15 @@ import type { Dispatch, FormEvent, KeyboardEvent, RefObject, SetStateAction } fr
 import { BookOpenText, Headset, Send, X } from "lucide-react";
 
 import { useLang } from "@/context/LanguageContext";
-import { faqs } from "@/data/faq";
+import Link from "next/link";
+import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useBackendResource, refreshBackendData } from "@/context/useBackendResource";
+import { api } from "@/services/api/backend";
+import { localizeFaq } from "@/i18n/content";
+import { txt } from "@/i18n/text";
+import type { Faq } from "@/types/faq";
 
-type ChatMessage = {
-  id: number;
-  sender: "assistant" | "user";
-  text: string;
-  time: string;
-};
+type Thread = { id: string; status: string; subject: string; bookingId: string | null; requestId: string | null; messages: { id: string; fromStaff: boolean; body: string; createdAt: string }[] };
 
 type Props = {
   setOpen: Dispatch<SetStateAction<boolean>>;
@@ -27,39 +28,18 @@ const quickQuestions = [
   { label: "Sayohat hujjatlari", faqId: "documents" },
 ];
 
-function currentTime() {
-  return new Intl.DateTimeFormat("uz-UZ", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-}
-
-function preparedAnswer(text: string) {
-  const query = text.toLocaleLowerCase("uz").replace(/[‘’`]/g, "'").trim();
-  const quickQuestion = quickQuestions.find((item) => item.label.toLocaleLowerCase("uz").replace(/[‘’`]/g, "'") === query);
-  let faqId = quickQuestion?.faqId;
-
-  if (!faqId) {
-    if (/bekor|o'zgartir/.test(query)) faqId = "change-cancel";
-    else if (/viza|hujjat|pasport/.test(query)) faqId = "documents";
-    else if (/to'lov|tolov|bron/.test(query)) faqId = "book-pay";
-    else if (/parvoz|transfer|chipta/.test(query)) faqId = "flights-transfer";
-    else if (/mehmonxona|joylashuv/.test(query)) faqId = "hotel";
-    else if (/bolalar|maxsus taklif|chegirma/.test(query)) faqId = "special";
-    else if (/sayohat|yo'nalish|tur tanlash/.test(query)) faqId = "find-travel";
-  }
-
-  const answer = faqs.find((faq) => faq.id === faqId)?.answer;
-  return answer
-    ? `Ushbu mavzu bo‘yicha tayyor FAQ javobi:\n${answer}`
-    : "Bu savol bo‘yicha tayyor javob topilmadi. Yordam sahifasidagi savollarni ko‘ring. Namoyish chati haqiqiy operatorga ulanmagan.";
-}
-
 export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
   const lang = useLang();
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [{
-    id: 0,
-    sender: "assistant",
-    text: "Assalomu alaykum! Men FAQ ma’lumotlariga asoslangan namoyish yordamchisiman. Savolingizni yozing yoki tayyor mavzuni tanlang. Bu chatda haqiqiy operator yo‘q.",
-    time: currentTime(),
-  }]);
+  const { profile } = useDemoAuth();
+  const inbox = useBackendResource<Thread[]>(profile ? "messages" : null);
+  const faq = useBackendResource<Faq[]>("faq");
+  const [threadId, setThreadId] = useState<string | null>(null);
+  const current = inbox.data?.find((row) => row.id === threadId)
+    ?? inbox.data?.find((row) => !row.bookingId && !row.requestId && row.subject === "Luxury Trip Support" && row.status !== "closed");
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
   const [draft, setDraft] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -105,19 +85,26 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
   useEffect(() => {
     const viewport = messagesRef.current;
     if (viewport) viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [current?.messages, answer]);
 
-  function addMessage(text: string) {
-    const content = text.trim();
-    if (!content) return;
-    const time = currentTime();
-    setMessages((current) => [
-      ...current,
-      { id: current.length, sender: "user", text: content, time },
-      { id: current.length + 1, sender: "assistant", text: preparedAnswer(content), time },
-    ]);
-    setDraft("");
-    composerRef.current?.focus();
+  async function addMessage(text: string) {
+    const body = text.trim();
+    if (!body || sending.current) return;
+    if (!profile) { setError(txt(lang, "Xabar yuborish uchun kiring.", "Войдите, чтобы отправить сообщение.", "Sign in to send a message.")); return; }
+    setError("");
+    sending.current = true;
+    setBusy(true);
+    try {
+      if (current) await api("messages/" + current.id, "POST", { body });
+      else {
+        const row = await api<{ id: string }>("support", "POST", { subject: "Luxury Trip Support", body });
+        setThreadId(row.id);
+      }
+      setDraft("");
+      refreshBackendData();
+      composerRef.current?.focus();
+    } catch { setError(txt(lang, "Xabar yuborilmadi.", "Сообщение не отправлено.", "Could not send the message.")); }
+    finally { sending.current = false; setBusy(false); }
   }
 
   function submitMessage(event: FormEvent<HTMLFormElement>) {
@@ -137,34 +124,36 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="support-chat-title" aria-describedby="support-chat-description" className="cp-dialog cp-panel flex h-[630px] w-[500px] flex-col overflow-hidden rounded-2xl border border-[var(--line-gold)] bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
         <header className="flex shrink-0 items-center gap-3 border-b border-[var(--line-gold)] bg-[var(--surface-highlight)] px-5 py-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--line-gold)] bg-[var(--selected)] text-[var(--accent)]"><Headset size={23} /></span>
-          <div className="min-w-0 flex-1"><h2 id="support-chat-title" className="font-serif text-[21px] font-semibold leading-tight">{customerText(lang, "Luxury Trip Support")}</h2><p className="mt-0.5 text-[14px] text-[var(--accent)]">{customerText(lang, "Demo chat · FAQ yordamchisi")}</p></div>
+          <div className="min-w-0 flex-1"><h2 id="support-chat-title" className="font-serif text-[21px] font-semibold leading-tight">{customerText(lang, "Luxury Trip Support")}</h2><p className="mt-0.5 text-[14px] text-[var(--accent)]">{txt(lang, "Yordam xizmati", "Служба поддержки", "Support")}</p></div>
           <button type="button" onClick={() => setOpen(false)} aria-label={customerText(lang, "Chatni yopish")} className="cp-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--secondary)] transition-colors hover:border-[var(--line-gold)] hover:text-[var(--accent)]"><X size={19} /></button>
         </header>
 
-        <p id="support-chat-description" className="shrink-0 border-b border-[var(--line-soft)] bg-[var(--surface)] px-5 py-2 text-center text-[13px] leading-4 text-[var(--muted)]">{customerText(lang, "Namoyish chati: javoblar oldindan tayyorlangan FAQ ma’lumotlaridan olinadi. Haqiqiy operator ulanmagan.")}</p>
+        <p id="support-chat-description" className="shrink-0 border-b border-[var(--line-soft)] bg-[var(--surface)] px-5 py-2 text-center text-[13px] leading-4 text-[var(--muted)]">{txt(lang, "Javoblar Xabarlar bo‘limida ham ko‘rinadi.", "Ответы также появятся в разделе сообщений.", "Replies also appear under Messages.")}</p>
 
         <div ref={messagesRef} role="log" aria-live="polite" aria-relevant="additions" aria-label={customerText(lang, "Chat xabarlari")} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[var(--surface)] px-5 py-5">
-          {messages.map((message) => (
-            <div key={message.id} className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}>
+          {current?.messages.map((message) => (
+            <div key={message.id} className={`flex ${!message.fromStaff ? "justify-end" : "justify-start"}`}>
               <div className="max-w-[82%]">
-                <p className={`mb-1 px-1 text-[12px] ${message.sender === "user" ? "text-right text-[var(--muted)]" : "text-[var(--accent)]"}`}>{customerText(lang, message.sender === "user" ? "Siz" : "FAQ yordamchisi")}</p>
-                <div className={`rounded-2xl border px-3.5 py-2.5 text-[15px] leading-5 shadow-sm ${message.sender === "user" ? "rounded-br-sm border-[#1F7071] bg-[#1F7071] text-[#FFFFFF]" : "rounded-bl-sm border-[var(--line)] bg-[var(--surface-highlight)] text-[var(--foreground)]"}`}>
-                  <p className="whitespace-pre-wrap break-words">{message.sender === "user" ? message.text : customerText(lang, message.text)}</p>
+                <p className={`mb-1 px-1 text-[12px] ${!message.fromStaff ? "text-right text-[var(--muted)]" : "text-[var(--accent)]"}`}>{(!message.fromStaff ? customerText(lang, "Siz") : txt(lang, "Yordam xizmati", "Поддержка", "Support"))}</p>
+                <div className={`rounded-2xl border px-3.5 py-2.5 text-[15px] leading-5 shadow-sm ${!message.fromStaff ? "rounded-br-sm border-[#1F7071] bg-[#1F7071] text-[#FFFFFF]" : "rounded-bl-sm border-[var(--line)] bg-[var(--surface-highlight)] text-[var(--foreground)]"}`}>
+                  <p className="whitespace-pre-wrap break-words">{message.body}</p>
                 </div>
-                <time className={`mt-1 block px-1 text-[12px] text-[var(--muted)] ${message.sender === "user" ? "text-right" : ""}`}>{message.time}</time>
+                <time className={`mt-1 block px-1 text-[12px] text-[var(--muted)] ${!message.fromStaff ? "text-right" : ""}`}>{new Date(message.createdAt).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}</time>
               </div>
             </div>
           ))}
+          {answer && <p className="rounded-xl border border-[var(--line)] p-3">{answer}</p>}
         </div>
 
         <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
           <p className="mb-2 flex items-center gap-1.5 text-[13px] text-[var(--muted)]"><BookOpenText size={14} className="text-[var(--accent)]" />{customerText(lang, "Tezkor savollar")}</p>
-          <div className="flex gap-2">{quickQuestions.map((question) => <button key={customerText(lang, question.label)} type="button" onClick={() => addMessage(question.label)} className="cp-action rounded-full border border-[var(--line-gold)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--accent)] transition-colors hover:bg-[var(--selected)]">{customerText(lang, question.label)}</button>)}</div>
+          <div className="flex gap-2">{quickQuestions.map((question) => <button key={customerText(lang, question.label)} type="button" onClick={() => { const item = faq.data?.find(({ id }) => id === question.faqId); setAnswer(item ? localizeFaq(item, lang).answer : ""); }} className="cp-action rounded-full border border-[var(--line-gold)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--accent)] transition-colors hover:bg-[var(--selected)]">{customerText(lang, question.label)}</button>)}</div>
         </div>
 
         <form onSubmit={submitMessage} className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
           <label htmlFor="support-chat-message" className="sr-only">{customerText(lang, "Xabaringiz")}</label>
-          <div className="flex items-end gap-2"><textarea ref={composerRef} id="support-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder={customerText(lang, "Xabaringizni yozing...")} rows={2} className="cp-input max-h-24 min-h-[54px] min-w-0 flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)] focus:border-[var(--line-gold)]" /><button type="submit" disabled={!draft.trim()} aria-label={customerText(lang, "Xabarni yuborish")} className="cp-action gold-button flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-black disabled:opacity-40"><Send size={19} /></button></div>
+          <div className="flex items-end gap-2"><textarea ref={composerRef} id="support-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder={customerText(lang, "Xabaringizni yozing...")} rows={2} className="cp-input max-h-24 min-h-[54px] min-w-0 flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)] focus:border-[var(--line-gold)]" /><button type="submit" disabled={busy || !draft.trim()} aria-label={customerText(lang, "Xabarni yuborish")} className="cp-action gold-button flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-black disabled:opacity-40"><Send size={19} /></button></div>
+          {error && <p role="alert" className="mt-1 text-sm">{error} {!profile && <Link href="/login">{txt(lang, "Kirish", "Войти", "Sign in")}</Link>}</p>}
           <p className="mt-1.5 text-[12px] text-[var(--muted)]">{customerText(lang, "Enter — yuborish · Shift + Enter — yangi qator")}</p>
         </form>
       </div>

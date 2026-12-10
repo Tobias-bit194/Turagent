@@ -69,7 +69,7 @@ export default function TourCard({
         </div>
       </div>
       {isCatalog && (
-        <div className="absolute inset-x-3 bottom-0 flex h-9 items-center justify-between border-t border-white/25 text-[13px] text-[#D4F3F3]">
+        <div className="absolute inset-x-3 bottom-0 flex h-9 items-center justify-between text-[13px] text-[var(--on-photo-muted)]">
           <span>{view.category}</span>
           <span>{view.duration}</span>
         </div>

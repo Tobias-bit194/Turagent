@@ -274,12 +274,12 @@ export function formatDuration(duration: string, lang: Lang) {
 export function localizeTour(tour: Tour, lang: Lang): Tour {
   return {
     ...tour,
-    name: phrase(lang, tour.name),
+    name: tour.nameTranslations?.[lang] ?? phrase(lang, tour.name),
     country: phrase(lang, tour.country),
     category: phrase(lang, tour.category),
     badge: tour.badge ? phrase(lang, tour.badge) : undefined,
     duration: formatDuration(tour.duration, lang),
-    description: lang === "uz" ? tour.description : descriptions[tour.slug]?.[lang] ?? tour.description,
+    description: tour.descriptionTranslations?.[lang] ?? (lang === "uz" ? tour.description : descriptions[tour.slug]?.[lang] ?? tour.description),
   };
 }
 
@@ -292,6 +292,7 @@ export function tourSearchText(tour: Tour) {
 }
 
 export function localizeFaq(faq: Faq, lang: Lang): Faq {
+  if (faq.translations?.[lang]) return { ...faq, ...faq.translations[lang] };
   const text = faqText[faq.id];
   if (!text) return faq;
   return { ...faq, question: text.question[lang], answer: text.answer[lang] };

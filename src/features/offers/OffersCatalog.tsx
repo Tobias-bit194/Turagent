@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import CatalogStatus from "@/features/catalog/CatalogStatus";
-import { useTours } from "@/context/CatalogContext";
+import { useOfferTours } from "./useOfferTours";
 import type { Tour } from "@/types/tour";
 import FavoriteButton from "@/features/favorites/FavoriteButton";
 import { useLang } from "@/context/LanguageContext";
@@ -41,8 +41,10 @@ function matchesFilter(tour: Tour, filter: Filter) {
   return filter === "Barchasi" || tour.badge === filter || tour.category === filter;
 }
 
-export default function OffersCatalog() {
-  const { tours, loading, error: catalogError } = useTours();
+import type { PageCopy } from "@/services/api/pageCopy";
+
+export default function OffersCatalog({ copy }: { copy: PageCopy }) {
+  const { tours, loading, error: catalogError } = useOfferTours();
   const [filter, setFilter] = useState<Filter>("Barchasi");
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const [cardPage, setCardPage] = useState(0);
@@ -86,8 +88,8 @@ export default function OffersCatalog() {
         <div className="offers-hero-content">
           <div>
             <p className="offers-eyebrow">— LUXURY TRIP</p>
-            <h1>{txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}</h1>
-            <p className="offers-hero-description">{txt(lang, "Sayohatingiz uchun tanlangan yo‘nalishlar", "Направления, выбранные для вашей поездки", "Destinations chosen for your trip")}</p>
+            <h1>{copy.hero || txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}</h1>
+            <p className="offers-hero-description">{copy.description || txt(lang, "Sayohatingiz uchun tanlangan yo‘nalishlar", "Направления, выбранные для вашей поездки", "Destinations chosen for your trip")}</p>
           </div>
           <div className="offers-info-panel">
             <div><Gift size={22} /><span>{txt(lang, "Tanlangan yo‘nalishlar", "Выбранные направления", "Selected destinations")}</span></div>

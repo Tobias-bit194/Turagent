@@ -1,5 +1,7 @@
 "use client";
 
+import { imageBackground } from "@/features/catalog/image-source";
+
 import Link from "next/link";
 import { Bell, CalendarDays, Megaphone, Tag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -40,7 +42,7 @@ export default function NotificationsDropdown({ onClose }: { onClose: () => void
             const Icon = categoryIcons[message.category];
             return <li key={message.id}>
               <Link href={`/messages?message=${encodeURIComponent(message.id)}`} onClick={onClose} className="flex items-start gap-3 rounded-md py-3 hover:bg-[var(--hover)]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--surface-highlight)] text-[var(--accent)]" style={tour ? { backgroundImage: `url('${tour.image}')`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--surface-highlight)] text-[var(--accent)]" style={tour ? { backgroundImage: imageBackground(tour.image), backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
                   {!tour && <Icon size={20} />}
                 </span>
                 <span className="min-w-0 flex-1">

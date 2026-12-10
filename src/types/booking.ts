@@ -1,4 +1,7 @@
-export type BookingStatus = "upcoming" | "completed" | "cancelled";
+import type { Tour } from "./tour";
+import type { SavedTrip } from "./trip";
+
+export type BookingStatus = "pending" | "upcoming" | "completed" | "cancelled";
 
 export type Booking = {
   id: string;
@@ -10,4 +13,7 @@ export type Booking = {
   status: BookingStatus;
   hotel: string;
   mealPlan: string;
+  total?: number;
+  tour?: Tour;
+  trip?: SavedTrip;
 };

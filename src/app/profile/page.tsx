@@ -4,10 +4,10 @@ import ProfilePageContent from "@/features/profile/ProfilePageContent";
 
 export const metadata: Metadata = {
   title: { absolute: "Profil va sozlamalar | Luxury Trip" },
-  description: "Luxury Trip namoyish profili, shaxsiy ma’lumotlar va mahalliy sozlamalar.",
+  description: "Luxury Trip shaxsiy kabinetingiz, hisob ma’lumotlari va sozlamalari.",
   openGraph: {
     title: "Profil va sozlamalar | Luxury Trip",
-    description: "Shaxsiy kabinet va sozlamalarning namoyish sahifasi.",
+    description: "Luxury Trip shaxsiy kabineti va hisob sozlamalari.",
     url: "/profile",
   },
 };

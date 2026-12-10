@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import Header from "@/features/header/Header";
+import { CustomerHeader, CustomerFooter } from "@/features/layout/CustomerShell";
 import DestinationsCatalog from "@/features/destinations/DestinationsCatalog";
-import { HomeFooter } from "@/features/home/EditorialSections";
+import { getPageCopy, pageMetadata } from "@/services/api/pageCopy";
 import "./destinations.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Yo‘nalishlar",
   description: "Luxury Trip sayohat yo‘nalishlarini qidiring, filtrlang va o‘zingizga mos turni tanlang.",
   openGraph: {
@@ -20,19 +20,22 @@ export const metadata: Metadata = {
     }],
   },
 };
+export function generateMetadata() { return pageMetadata("/destinations", metadata); }
 
 type Props = {
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{ q?: string | string[]; category?: string | string[] }>;
 };
 
 export default async function DestinationsPage({ searchParams }: Props) {
-  const { q = "", category = "" } = await searchParams;
+  const [{ q, category }, copy] = await Promise.all([searchParams, getPageCopy("/destinations")]);
+  const query = typeof q === "string" ? q : "";
+  const categoryFilter = typeof category === "string" ? category : "";
 
   return (
     <div className="destinations-page">
-      <Header />
-      <DestinationsCatalog key={`${q}|${category}`} initialQuery={q} initialCategory={category} />
-      <HomeFooter />
+      <CustomerHeader section="destinations" />
+      <DestinationsCatalog key={JSON.stringify([query, categoryFilter])} initialQuery={query} initialCategory={categoryFilter} copy={copy} />
+      <CustomerFooter section="destinations" />
     </div>
   );
 }

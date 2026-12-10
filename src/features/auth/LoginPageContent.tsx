@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { api } from "@/services/api/backend";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
@@ -38,12 +39,15 @@ export default function LoginPageContent() {
   const [errors, setErrors] = useState<LoginErrors>({});
   const [rememberChoice, setRememberChoice] = useState<boolean>();
   const [showRecoveryInfo, setShowRecoveryInfo] = useState(false);
-  const [loginError, setLoginError] = useState<"missing" | "mismatch" | null>(null);
+  const [loginError, setLoginError] = useState<"mismatch" | "error" | null>(null)
+  const [busy, setBusy] = useState(false);
+  const [recoveryStatus, setRecoveryStatus] = useState("");;
   const email = emailInput ?? savedEmail;
   const rememberMe = rememberChoice ?? Boolean(savedEmail);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const nextErrors: LoginErrors = {
       email: validateEmail(email),
       password: password ? undefined : "passwordRequired",
@@ -54,7 +58,9 @@ export default function LoginPageContent() {
       return;
     }
 
-    const result = signIn(email);
+    setBusy(true);
+    const result = await signIn(email, password, rememberMe);
+    setBusy(false);
     if (result !== "ok") {
       setLoginError(result);
       return;
@@ -64,7 +70,7 @@ export default function LoginPageContent() {
       if (rememberMe) localStorage.setItem(rememberedEmailKey, email.trim());
       else localStorage.removeItem(rememberedEmailKey);
     } catch {
-      // The demo session still works when storage is unavailable.
+      // Remembered email is optional.
     }
     router.push("/profile");
   }
@@ -112,7 +118,11 @@ export default function LoginPageContent() {
         </div>
         {showRecoveryInfo && (
           <div className="auth-message" id="login-recovery-info" role="status">
-            {customerText(lang, "Parolni tiklash funksiyasi hozircha mavjud emas.")}
+            {recoveryStatus || <button type="button" className="auth-text-link" onClick={async () => {
+              if (validateEmail(email)) { setErrors({ email: validateEmail(email) }); return; }
+              try { await api("auth/forgot-password", "POST", { email }); setRecoveryStatus(txt(lang, "Agar hisob mavjud bo‘lsa, emailni tekshiring.", "Если аккаунт существует, проверьте почту.", "If the account exists, check your email.")); }
+              catch { setRecoveryStatus(txt(lang, "Parolni tiklash xizmati mavjud emas.", "Сервис восстановления недоступен.", "Password recovery is unavailable.")); }
+            }}>{txt(lang, "Tiklash havolasini so‘rash", "Запросить ссылку", "Request reset link")}</button>}
             <button
               type="button"
               className="auth-message-close"
@@ -123,13 +133,12 @@ export default function LoginPageContent() {
             </button>
           </div>
         )}
-        <button type="submit" className="gold-button auth-submit">
+        <button type="submit" disabled={busy} className="gold-button auth-submit">
           {txt(lang, "Kirish", "Войти", "Sign in")} <ArrowRight size={18} aria-hidden="true" />
         </button>
         {loginError && (
           <p className="auth-message" role="alert">
-            {customerText(lang, loginError === "missing" ? "Demo profil topilmadi. " : "Email demo profildagi manzilga mos emas. ")}
-            {loginError === "missing" && <Link href="/register" className="auth-text-link">{customerText(lang, "Ro‘yxatdan o‘tish")}</Link>}
+            {loginError === "mismatch" ? txt(lang, "Email yoki parol noto‘g‘ri.", "Неверный email или пароль.", "Invalid email or password.") : txt(lang, "Kirish xizmati mavjud emas.", "Сервис входа недоступен.", "Sign-in is unavailable.")}
           </p>
         )}
       </form>

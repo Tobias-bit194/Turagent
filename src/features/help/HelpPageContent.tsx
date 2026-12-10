@@ -11,12 +11,16 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { faqs } from "@/data/faq";
+import { useBackendResource } from "@/context/useBackendResource";
+import { useDemoAuth } from "@/context/DemoAuthContext";
+import { api } from "@/services/api/backend";
+import type { Faq } from "@/types/faq";
 import type { FaqCategory } from "@/types/faq";
 import SupportChatModal from "./SupportChatModal";
 import { useLang } from "@/context/LanguageContext";
-import { localizedFaqs } from "@/i18n/content";
+import { localizeFaq } from "@/i18n/content";
 import { txt } from "@/i18n/text";
+import type { PageCopy } from "@/services/api/pageCopy";
 
 type Category = FaqCategory | "all";
 type FormValues = { name: string; email: string; subject: string; message: string };
@@ -34,7 +38,7 @@ const categories: { id: Category; label: string; icon: LucideIcon }[] = [
 ];
 
 const contactCards: { label: string; status: string; icon: LucideIcon }[] = [
-  { label: "Namoyish chat", status: "Tayyor FAQ javoblari", icon: MessageCircleMore },
+  { label: "Yordam chati", status: "Xabar yuborish", icon: MessageCircleMore },
   { label: "Telefon orqali", status: "Raqam e’lon qilinmagan", icon: Phone },
   { label: "Email orqali", status: "Manzil e’lon qilinmagan", icon: Mail },
   { label: "Ofis manzili", status: "Manzil e’lon qilinmagan", icon: MapPin },
@@ -42,17 +46,20 @@ const contactCards: { label: string; status: string; icon: LucideIcon }[] = [
 
 const initialForm: FormValues = { name: "", email: "", subject: "", message: "" };
 
-export default function HelpPageContent() {
+export default function HelpPageContent({ copy }: { copy: PageCopy }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category>("all");
-  const [openId, setOpenId] = useState<string | null>(faqs[0].id);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [form, setForm] = useState<FormValues>(initialForm);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [notice, setNotice] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const chatButtonRef = useRef<HTMLButtonElement>(null);
   const lang = useLang();
-  const visibleFaqs = localizedFaqs(lang);
+  const { profile } = useDemoAuth();
+  const faq = useBackendResource<Faq[]>("faq");
+  const visibleFaqs = (faq.data ?? []).map((item) => localizeFaq(item, lang));
+  const [sending, setSending] = useState(false);
 
   const normalizedQuery = query.trim().toLocaleLowerCase("uz");
   const shownFaqs = visibleFaqs.filter((item) =>
@@ -62,7 +69,7 @@ export default function HelpPageContent() {
 
   function chooseCategory(nextCategory: Category) {
     setCategory(nextCategory);
-    setOpenId(nextCategory === "all" ? faqs[0].id : null);
+    setOpenId(nextCategory === "all" ? visibleFaqs[0]?.id ?? null : null);
   }
 
   function updateField(field: Field, value: string) {
@@ -71,7 +78,7 @@ export default function HelpPageContent() {
     setNotice("");
   }
 
-  function submitForm(event: FormEvent<HTMLFormElement>) {
+  async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Partial<Record<Field, string>> = {};
     if (!form.name.trim()) nextErrors.name = "Ismingizni kiriting.";
@@ -80,17 +87,26 @@ export default function HelpPageContent() {
     if (!form.subject) nextErrors.subject = "Mavzuni tanlang.";
     if (!form.message.trim()) nextErrors.message = "Xabaringizni yozing.";
     setErrors(nextErrors);
-    setNotice(Object.keys(nextErrors).length ? "Majburiy maydonlarni tekshiring." : "Namoyish versiyasida xabar yuborish hozircha mavjud emas. Ma’lumotlaringiz saqlanmadi.");
+    if (Object.keys(nextErrors).length || sending) return;
+    if (!profile) { setNotice(txt(lang, "Xabar yuborish uchun kiring.", "Войдите, чтобы отправить сообщение.", "Sign in to send a message.")); return; }
+    setSending(true);
+    try {
+      await api("support", "POST", { subject: form.subject, body: form.message });
+      setNotice(txt(lang, "Xabar yuborildi.", "Сообщение отправлено.", "Message sent."));
+      setForm(initialForm);
+    } catch { setNotice(txt(lang, "Xabar yuborilmadi.", "Сообщение не отправлено.", "Message could not be sent.")); }
+    finally { setSending(false); }
   }
 
   return (
     <main className="cp-main pb-8">
+      {faq.error && <p role="alert"><button type="button" onClick={faq.reload}>{txt(lang, "Savollarni qayta yuklash", "Повторить загрузку FAQ", "Retry loading FAQ")}</button></p>}
       <section className="cp-hero help-hero relative h-[195px] overflow-hidden border-b border-[var(--line-gold)] bg-cover bg-center text-white" style={{ backgroundImage: "url('/images/home/flight.webp')" }}>
         <div className="help-hero-shade absolute inset-0" />
         <div className="cp-hero-inner relative mx-auto flex h-full w-[calc(100%-84px)] flex-col justify-center">
           <p className="text-[13px] font-semibold tracking-[6px] text-[#1F7071]">— LUXURY TRIP</p>
-          <h1 className="mt-1 font-serif text-[70px] leading-none text-[#1F7071]">{txt(lang, "Yordam", "Помощь", "Help")}</h1>
-          <p className="mt-1 max-w-[430px] text-[22px] leading-[1.35] text-[#FFFFFF]">{txt(lang, "Har doim siz bilan. Savollaringizga tez va qulay javob oling.", "Мы рядом. Получайте быстрые и удобные ответы на вопросы.", "We are here. Get quick, convenient answers to your questions.")}</p>
+          <h1 className="mt-1 font-serif text-[70px] leading-none text-[#1F7071]">{copy.hero || txt(lang, "Yordam", "Помощь", "Help")}</h1>
+          <p className="mt-1 max-w-[430px] text-[22px] leading-[1.35] text-[#FFFFFF]">{copy.description || txt(lang, "Har doim siz bilan. Savollaringizga tez va qulay javob oling.", "Мы рядом. Получайте быстрые и удобные ответы на вопросы.", "We are here. Get quick, convenient answers to your questions.")}</p>
         </div>
       </section>
 
@@ -107,7 +123,7 @@ export default function HelpPageContent() {
           {contactCards.map(({ label, status, icon: Icon }) => (
             <div key={customerText(lang, label)} className="cp-inset flex min-w-0 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-detail)] px-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[var(--accent)]"><Icon size={23} /></span>
-              <div className="min-w-0"><h2 className="text-[14px] font-semibold leading-tight">{customerText(lang, label)}</h2><p className="mt-1 text-[12px] leading-tight text-[var(--muted)]">{customerText(lang, status)}</p></div>
+              <div className="min-w-0"><h2 className="text-[14px] font-semibold leading-tight">{customerText(lang, label)}</h2><p className="mt-1 break-words text-[12px] leading-tight text-[var(--muted)]">{Icon === Mail && copy.contact?.includes('@') ? copy.contact : customerText(lang, status)}</p></div>
             </div>
           ))}
         </section>
@@ -124,7 +140,7 @@ export default function HelpPageContent() {
             ))}
           </nav>
           <div className="cp-panel mt-2 rounded-lg border border-[var(--line-gold)] bg-[var(--surface-highlight)] p-4">
-            <div className="flex items-center gap-3"><Headset size={36} className="text-[var(--accent)]" /><div><h3 className="text-[17px] font-semibold text-[var(--accent)]">{customerText(lang, "Hali ham savolingiz bormi?")}</h3><p className="mt-0.5 text-[13px] text-[var(--secondary)]">{customerText(lang, "Namoyish chatini oching")}</p></div></div>
+            <div className="flex items-center gap-3"><Headset size={36} className="text-[var(--accent)]" /><h3 className="text-[17px] font-semibold">{customerText(lang, "Hali ham savolingiz bormi?")}</h3></div>
             <button ref={chatButtonRef} type="button" onClick={() => setChatOpen(true)} className="cp-action gold-button mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-black">{customerText(lang, "Bizga yozing")} <ArrowRight size={16} /></button>
           </div>
         </aside>
@@ -157,7 +173,6 @@ export default function HelpPageContent() {
 
           <section id="support-form" className="cp-panel scroll-mt-5 rounded-xl border border-[var(--line-gold)] bg-[var(--surface)] p-5">
             <h2 className="text-[21px] font-semibold">{txt(lang, "Bizga xabar yuboring", "Напишите нам", "Send us a message")}</h2>
-            <p className="mt-1 text-[15px] text-[var(--secondary)]">{customerText(lang, "Murojaat shakli namoyish uchun ko‘rsatilgan.")}</p>
             <form noValidate onSubmit={submitForm} className="mt-3 grid gap-2.5">
               <div className="grid grid-cols-2 gap-3">
                 <div><label htmlFor="help-name" className="sr-only">{customerText(lang, "Ismingiz")}</label><div className="cp-inset flex h-10 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--input)] px-3 focus-within:border-[var(--accent)]"><UserRound size={17} className="shrink-0 text-[var(--muted)]" /><input id="help-name" value={form.name} onChange={(event) => updateField("name", event.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "help-name-error" : undefined} placeholder={customerText(lang, "Ismingiz *")} className="cp-input w-full min-w-0 bg-transparent text-[14px] outline-none" /></div>{errors.name && <p id="help-name-error" className="mt-1 text-[13px] text-red-500">{customerText(lang, errors.name)}</p>}</div>
@@ -165,7 +180,7 @@ export default function HelpPageContent() {
               </div>
               <div><label htmlFor="help-subject" className="mb-1 block text-[14px] text-[var(--secondary)]">{customerText(lang, "Mavzu *")}</label><select id="help-subject" value={form.subject} onChange={(event) => updateField("subject", event.target.value)} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "help-subject-error" : undefined} className="cp-input h-10 w-full rounded-md border border-[var(--line)] bg-[var(--input)] px-3 text-[14px] outline-none focus:border-[var(--accent)]"><option value="">{customerText(lang, "Mavzuni tanlang")}</option><option value="travel">{customerText(lang, "Sayohat haqida")}</option><option value="booking">{customerText(lang, "Bron va to‘lov haqida")}</option><option value="documents">{customerText(lang, "Viza va hujjatlar haqida")}</option><option value="other">{customerText(lang, "Boshqa savol")}</option></select>{errors.subject && <p id="help-subject-error" className="mt-1 text-[13px] text-red-500">{customerText(lang, errors.subject)}</p>}</div>
               <div><label htmlFor="help-message" className="mb-1 block text-[14px] text-[var(--secondary)]">{customerText(lang, "Xabaringiz *")}</label><textarea id="help-message" value={form.message} onChange={(event) => updateField("message", event.target.value)} aria-invalid={!!errors.message} aria-describedby={errors.message ? "help-message-error" : undefined} placeholder={customerText(lang, "Savolingizni bu yerda yozing...")} className="cp-input h-[67px] w-full resize-none rounded-md border border-[var(--line)] bg-[var(--input)] px-3 py-2 text-[14px] outline-none focus:border-[var(--accent)]" />{errors.message && <p id="help-message-error" className="mt-1 text-[13px] text-red-500">{customerText(lang, errors.message)}</p>}</div>
-              <button type="submit" className="cp-action gold-button flex h-[45px] items-center justify-center gap-3 rounded-lg text-[15px] font-semibold text-black"><Send size={17} />  {customerText(lang, "Xabar yuborish")} <ArrowRight size={16} /></button>
+              <button type="submit" disabled={sending} className="cp-action gold-button flex h-[45px] items-center justify-center gap-3 rounded-lg text-[15px] font-semibold text-black"><Send size={17} />  {customerText(lang, "Xabar yuborish")} <ArrowRight size={16} /></button>
               {notice && <p role="status" className="text-[14px] leading-4 text-[var(--accent)]">{customerText(lang, notice)}</p>}
               <p className="text-[13px] leading-4 text-[var(--muted)]">{customerText(lang, "Yuborish hozircha mavjud emas; kiritilgan ma’lumotlar saqlanmaydi.")}</p>
             </form>

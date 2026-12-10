@@ -5,7 +5,7 @@ import CustomTourPageContent from "@/features/custom-tour/CustomTourPageContent"
 
 export const metadata: Metadata = {
   title: "O‘z turingiz",
-  description: "Luxury Trip: yo‘nalish, sana va xizmatlarni o‘zingiz tanlab, so‘rov yuboring. Namoyish shu brauzerda saqlanadi.",
+  description: "Luxury Trip: yo‘nalish, sana va xizmatlarni tanlang, so‘rov yuboring va javobni kuzating.",
   openGraph: {
     title: "O‘z turingiz | Luxury Trip",
     description: "Yo‘nalish, sana va xizmatlarni o‘zingiz tanlab, so‘rov yuboring.",

@@ -4,10 +4,10 @@ import PaymentsPageContent from "@/features/payments/PaymentsPageContent";
 
 export const metadata: Metadata = {
   title: "To‘lovlar tarixi | Luxury Trip",
-  description: "Luxury Trip sayohat to‘lovlari tarixi sahifasining namoyish versiyasi.",
+  description: "Luxury Trip hisobidagi to‘lovlar tarixi va operatsiyalar holati.",
   openGraph: {
     title: "To‘lovlar tarixi | Luxury Trip",
-    description: "Sayohat to‘lovlari tarixi sahifasining namoyish versiyasi.",
+    description: "Sayohat to‘lovlari tarixi va operatsiyalar tafsilotlari.",
     url: "/payments",
   },
 };

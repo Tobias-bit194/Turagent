@@ -13,4 +13,5 @@ export type Faq = {
   category: FaqCategory;
   question: string;
   answer: string;
+  translations?: Partial<Record<"uz" | "ru" | "en", { question: string; answer: string }>>;
 };

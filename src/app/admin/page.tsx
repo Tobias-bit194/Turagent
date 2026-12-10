@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
-
-import Header from "@/features/header/Header";
-import AdminRequestsPageContent from "@/features/admin/AdminRequestsPageContent";
+import { connection } from "next/server";
+import AdminPageContent from "@/features/admin/AdminPageContent";
+import CustomerShell from "@/features/layout/CustomerShell";
 
 export const metadata: Metadata = {
   title: "Admin so‘rovlari",
-  description: "Luxury Trip namoyishi: mijoz tuzgan tur so‘rovlarini ko‘rib, javob yozing. Javob shu brauzerda saqlanadi.",
-  openGraph: {
-    title: "Admin so‘rovlari | Luxury Trip",
-    description: "Mijoz tuzgan tur so‘rovlarini ko‘rib, javob yozing.",
-    url: "/admin",
-    images: [{
-      url: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1200",
-      width: 1200,
-      height: 630,
-      alt: "Ish stoli",
-    }],
-  },
+  description: "Luxury Trip CRM tizimiga o‘tish va shaxsiy so‘rovlarni ko‘rish.",
 };
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  await connection();
+  const origin = process.env.CRM_ORIGIN?.trim() || "http://localhost:3001";
+  const crmUrl = new URL("/admin/requests", origin).toString();
+
   return (
-    <>
-      <Header />
-      <AdminRequestsPageContent />
-    </>
+    <CustomerShell section="admin">
+      <AdminPageContent crmUrl={crmUrl} />
+    </CustomerShell>
   );
 }

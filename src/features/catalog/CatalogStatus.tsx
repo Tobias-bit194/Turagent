@@ -13,7 +13,7 @@ export function ResourceStatus({ loading, error, retry, empty = false, layout = 
   if (!error && !empty) return null;
   return <div className="api-status" role={error ? "alert" : "status"}>
     <p>{error ? txt(lang, "Ma’lumotni yuklab bo‘lmadi. Ulanishni tekshiring va qayta urinib ko‘ring.", "Не удалось загрузить данные. Проверьте подключение и повторите запрос.", "Could not load data. Check your connection and try again.") : txt(lang, "Hozircha ma’lumot yo‘q.", "Данных пока нет.", "No data available yet.")}</p>
-    <button type="button" onClick={retry}>{txt(lang, "Qayta urinish", "Повторить", "Retry")}</button>
+    {retry && <button type="button" onClick={retry}>{txt(lang, "Qayta urinish", "Повторить", "Retry")}</button>}
   </div>;
 }
 export default function CatalogStatus({ layout = "cards", count = 4 }: { layout?: Layout; count?: number }) {

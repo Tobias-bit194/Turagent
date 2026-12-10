@@ -53,13 +53,21 @@ export default function RegisterPageContent() {
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const nextErrors = validate(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    register({ firstName: values.firstName, lastName: values.lastName, email: values.email, phone: "" });
-    router.push("/profile");
+    setBusy(true);
+    setFailure(false);
+    try {
+      await register({ firstName: values.firstName, lastName: values.lastName, email: values.email.trim(), password: values.password });
+      router.push("/profile");
+    } catch { setFailure(true); } finally { setBusy(false); }
   }
 
   return (
@@ -111,7 +119,8 @@ export default function RegisterPageContent() {
           autoComplete="new-password"
           confirmation
         />
-        <button type="submit" className="gold-button auth-submit">
+        {failure && <p role="alert" className="auth-message">{txt(lang, "Hisob yaratib bo‘lmadi. Email band bo‘lishi mumkin.", "Не удалось зарегистрироваться. Возможно, email уже занят.", "Registration failed. The email may already be in use.")}</p>}
+        <button type="submit" disabled={busy} className="gold-button auth-submit">
           {txt(lang, "Ro‘yxatdan o‘tish", "Зарегистрироваться", "Register")} <ArrowRight size={18} aria-hidden="true" />
         </button>
       </form>

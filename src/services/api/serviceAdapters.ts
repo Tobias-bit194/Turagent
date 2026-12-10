@@ -33,7 +33,7 @@ export function parseHotels(value: unknown): Hotel[] {
   if (!Array.isArray(value)) throw new Error("API_INVALID_COLLECTION");
   const rows = value.map((value): Hotel => {
     const row = record(value);
-    if (row.type !== "hotel" && row.type !== "hostel") throw new Error("API_INVALID_STAY_TYPE");
+    if (row.type !== "hotel" && row.type !== "hostel" && row.type !== "apartment" && row.type !== "villa") throw new Error("API_INVALID_STAY_TYPE");
     return { ...common(row), type: row.type, pricePerNight: number(row, "pricePerNight"),
       amenities: stringArray(row, "amenities"), address: optionalText(row, "address"),
       rating: optionalNumber(row, "rating", 5), stars: optionalNumber(row, "stars", 5, true) };
@@ -44,7 +44,7 @@ export function parseTransport(value: unknown): Transport[] {
   if (!Array.isArray(value)) throw new Error("API_INVALID_COLLECTION");
   const rows = value.map((value): Transport => {
     const row = record(value);
-    if ((row.type !== "transfer" && row.type !== "taxi" && row.type !== "car_rental") || (row.priceType !== "per_trip" && row.priceType !== "per_day")) throw new Error("API_INVALID_TRANSPORT_TYPE");
+    if ((row.type !== "transfer" && row.type !== "taxi" && row.type !== "car_rental" && row.type !== "other") || (row.priceType !== "per_trip" && row.priceType !== "per_day")) throw new Error("API_INVALID_TRANSPORT_TYPE");
     return { ...common(row), type: row.type as Transport["type"], price: number(row, "price"),
       priceType: row.priceType as Transport["priceType"], vehicle: optionalText(row, "vehicle"),
       luggage: optionalNumber(row, "luggage", Infinity, true), features: stringArray(row, "features") };

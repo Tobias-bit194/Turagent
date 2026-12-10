@@ -8,10 +8,10 @@ import CustomerShell from "@/features/layout/CustomerShell";
 
 export const metadata: Metadata = {
   title: "Bron qilish | Luxury Trip",
-  description: "Luxury Trip sayohati uchun demo bron qilish jarayoni. Haqiqiy bron yoki to‘lov yaratilmaydi.",
+  description: "Luxury Trip sayohati uchun safar tafsilotlarini kiriting va bron so‘rovini yuboring.",
   openGraph: {
     title: "Bron qilish | Luxury Trip",
-    description: "Tanlangan sayohat ma’lumotlarini ko‘rib chiqish uchun demo bron qilish sahifasi.",
+    description: "Tanlangan sayohat uchun bron so‘rovini yuboring.",
     url: "/booking",
   },
 };

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type TransitionEvent } from "react";
 import { usePathname } from "next/navigation";
+import MobileAuthHeader from "./MobileAuthHeader";
+import { compactLayoutQuery, useCompactLayout } from "@/features/layout/useCompactLayout";
 import LanguageToggle from "@/features/header/LanguageToggle";
 import ThemeToggle from "@/features/header/ThemeToggle";
 import AuthTravelCarousel from "./AuthTravelCarousel";
@@ -11,7 +13,7 @@ import RegisterPageContent from "./RegisterPageContent";
 type AuthMode = "login" | "register";
 type SweepPhase = "idle" | "cover" | "covered" | "reveal";
 
-const instantQuery = "(prefers-reduced-motion: reduce), (max-width: 900px)";
+const instantQuery = `(prefers-reduced-motion: reduce), ${compactLayoutQuery}`;
 const coverDelay = 150;
 const coverDuration = 410;
 const coveredDuration = 60;
@@ -37,10 +39,12 @@ function useInstantSwitch() {
 }
 
 export default function AuthLayout() {
-  const routeMode: AuthMode = usePathname() === "/register" ? "register" : "login";
+  const pathname = usePathname();
+  const routeMode: AuthMode = pathname === "/register" ? "register" : "login";
   const [mode, setMode] = useState(routeMode);
   const [phase, setPhase] = useState<SweepPhase>("idle");
   const instantSwitch = useInstantSwitch();
+  const compact = useCompactLayout();
   const formRef = useRef<HTMLDivElement>(null);
   const focusedMode = useRef(mode);
   const sweeping = phase !== "idle";
@@ -84,11 +88,14 @@ export default function AuthLayout() {
     });
   }
 
+  if (pathname === "/reset-password") return null;
+
   return (
     <main className="customer-auth auth-layout" data-mode={mode} data-phase={phase} style={sweepTiming}>
-      <div className="auth-photo-panel" inert={sweeping}>
+      {compact !== false && <MobileAuthHeader />}
+      {compact !== true && <div className="auth-photo-panel" inert={sweeping}>
         <AuthTravelCarousel paused={sweeping} />
-      </div>
+      </div>}
       <div className="auth-sweep-surface" aria-hidden="true" onTransitionEnd={finishSweepLeg} />
       <div className="auth-form-area" inert={sweeping}>
         <div className="auth-toolbar">

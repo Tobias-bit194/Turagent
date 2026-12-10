@@ -56,7 +56,7 @@ export default function AuthTravelCarousel({ paused }: { paused: boolean }) {
                 alt=""
                 fill
                 unoptimized
-                priority={index === 0}
+                loading="lazy"
                 sizes="(max-width: 900px) 100vw, 60vw"
                 style={{ objectPosition: "var(--auth-photo-x) " + focalY }}
                 onError={() => setFailedImages((images) => images.includes(tour.slug) ? images : [...images, tour.slug])}

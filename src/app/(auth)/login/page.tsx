@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Kirish",
   description:
-    "Luxury Trip akkauntiga kirish sahifasi. Kirish hozircha demo rejimida, haqiqiy avtorizatsiya mavjud emas.",
+    "Bronlar, saqlangan sayohatlar va xabarlarni ko‘rish uchun Luxury Trip hisobingizga kiring.",
   openGraph: {
     title: "Kirish | Luxury Trip",
-    description: "Luxury Trip kirish sahifasining demo ko‘rinishi.",
+    description: "Luxury Trip hisobingizga kiring.",
     url: "/login",
   },
 };

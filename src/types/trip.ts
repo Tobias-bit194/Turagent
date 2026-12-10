@@ -2,7 +2,7 @@ import type { Tour } from "./tour";
 import type { Flight } from "./flight";
 
 export type Cabin = "economy" | "business";
-export type StayKind = "hotel" | "hostel";
+export type StayKind = "hotel" | "hostel" | "apartment" | "villa";
 export type TransportKind = "taxi" | "transfer" | "car" | "other";
 export type ActivityKind = "park" | "museum" | "history" | "tour" | "entertainment" | "nature";
 export type Copy = readonly [string, string, string];
@@ -29,7 +29,7 @@ export type DemoStay = {
   amenities: string[];
   pricePerNight: number;
   image: string;
-  source?: "api" | "local";
+  preferCatalogImage?: boolean;  source?: "api" | "local";
   apiId?: string;
   destinationSlug?: string;
   legacyIds?: string[];
@@ -71,6 +71,7 @@ export type DemoActivity = {
   duration: Copy;
   pricePerPerson: number;
   image: string;
+  preferCatalogImage?: boolean;
 };
 
 export type SavedTrip = {
