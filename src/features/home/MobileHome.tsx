@@ -2,19 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronRight, LayoutGrid, MapPin, Route } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight, MapPin, Route, TicketPercent } from "lucide-react";
 import { useDemoAuth } from "@/context/DemoAuthContext";
 import { useLang } from "@/context/LanguageContext";
 import { useTours } from "@/context/CatalogContext";
 import { localizeTour, phrase, tourSearchText } from "@/i18n/content";
 import { peopleCount, txt } from "@/i18n/text";
 import { tourImage } from "@/features/layout/travelPresentation";
-import MobileSheet from "@/features/layout/MobileSheet";
 import SafeImage from "@/features/catalog/SafeImage";
 import CatalogStatus, { ResourceStatus } from "@/features/catalog/CatalogStatus";
 import SearchBar, { type TourSearch } from "@/features/search/SearchBar";
 import CatalogTourCard from "@/features/destinations/CatalogTourCard";
-import { tourCategoryIcon } from "@/features/categories/Categories";
+import { serviceCategories, tourCategoryIcon } from "@/features/categories/Categories";
 import type { useOfferTours } from "@/features/offers/useOfferTours";
 import { useAccountBookings } from "@/features/bookings/useAccountBookings";
 import type { PageCopy } from "@/services/api/pageCopy";
@@ -30,7 +29,6 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
   const { profile } = useDemoAuth();
   const { tours, loading, error, getTour } = useTours();
   const { data: bookings } = useAccountBookings(false);
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [today] = useState(() => new Date().setHours(0, 0, 0, 0));
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matched = normalizedQuery ? tours.filter((tour) => tourSearchText(tour).toLocaleLowerCase().includes(normalizedQuery)) : tours;
@@ -47,7 +45,7 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
   function categoryTiles(names: string[]) {
     return names.map((name) => {
       const Icon = tourCategoryIcon(name);
-      return <Link key={name} href={`/destinations?category=${encodeURIComponent(name)}`} onClick={() => setCategoriesOpen(false)}>
+      return <Link key={name} href={`/destinations?category=${encodeURIComponent(name)}`}>
         <span><Icon size={23} /></span><span>{phrase(lang, name)}</span>
       </Link>;
     });
@@ -81,14 +79,18 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
         </Link>
       </section>}
 
-      {categories.length > 0 && <section aria-labelledby="mobile-categories-title">
+      <section aria-labelledby="mobile-categories-title">
         <h2 id="mobile-categories-title">{categoryTitle}</h2>
         <div className="mobile-category-grid">
-          {categoryTiles(categories.slice(0, categories.length > 4 ? 3 : 4))}
-          {categories.length > 4 && <button type="button" aria-haspopup="dialog" onClick={() => setCategoriesOpen(true)}><span><LayoutGrid size={23} /></span><span>{seeAll}</span></button>}
+          {categoryTiles(categories)}
+          <Link href="/special-offers">
+            <span><TicketPercent size={23} /></span><span>{txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}</span>
+          </Link>
+          {serviceCategories.map(({ id, name, icon: Icon, href }) => <Link key={id} href={href}>
+            <span><Icon size={23} /></span><span>{phrase(lang, name)}</span>
+          </Link>)}
         </div>
-        {categoriesOpen && <MobileSheet title={categoryTitle} onClose={() => setCategoriesOpen(false)}><div className="mobile-category-grid">{categoryTiles(categories)}</div></MobileSheet>}
-      </section>}
+      </section>
 
       <section id="mobile-destinations" aria-labelledby="mobile-destinations-title">
         <div className="mobile-section-heading">

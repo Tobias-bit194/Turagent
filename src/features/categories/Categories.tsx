@@ -34,7 +34,7 @@ export function tourCategoryIcon(name: string) {
   return tourCategoryIcons.get(name.trim().toLowerCase().replace(/\s+/g, "-")) ?? Tag;
 }
 
-const serviceCategories = [
+export const serviceCategories = [
   { id: "flights", name: "Avia turlar", icon: Plane, href: "/trip-builder" },
   { id: "hotels", name: "Mehmonxonalar", icon: Hotel, href: "/trip-builder" },
   { id: "transfers", name: "Transferlar", icon: CarFront, href: "/trip-builder" },
