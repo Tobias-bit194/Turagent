@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronRight, MapPin, Route, TicketPercent } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Route, TicketPercent } from "lucide-react";
 import { useDemoAuth } from "@/context/DemoAuthContext";
 import { useLang } from "@/context/LanguageContext";
 import { useTours } from "@/context/CatalogContext";
@@ -29,7 +29,9 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
   const { profile } = useDemoAuth();
   const { tours, loading, error, getTour } = useTours();
   const { data: bookings } = useAccountBookings(false);
+  const categoryScroller = useRef<HTMLDivElement>(null);
   const [today] = useState(() => new Date().setHours(0, 0, 0, 0));
+  const [categoryScroll, setCategoryScroll] = useState({ left: false, right: true });
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matched = normalizedQuery ? tours.filter((tour) => tourSearchText(tour).toLocaleLowerCase().includes(normalizedQuery)) : tours;
   const featured = !normalizedQuery && !loading && !error ? tours.find((tour) => tour.available !== false) : undefined;
@@ -41,6 +43,21 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
   const upcomingCopy = upcomingTour && localizeTour(upcomingTour, lang);
   const seeAll = txt(lang, "Barchasi", "Все", "View all");
   const categoryTitle = txt(lang, "Toifalar", "Категории", "Categories");
+  const previousCategoryLabel = txt(lang, "Oldingi toifalar", "Предыдущие категории", "Previous categories");
+  const nextCategoryLabel = txt(lang, "Keyingi toifalar", "Следующие категории", "Next categories");
+
+  function updateCategoryScroll() {
+    const element = categoryScroller.current;
+    if (!element) return;
+    setCategoryScroll({
+      left: element.scrollLeft > 1,
+      right: element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
+    });
+  }
+
+  function scrollCategories(direction: -1 | 1) {
+    categoryScroller.current?.scrollBy({ left: direction * 180, behavior: "smooth" });
+  }
 
   function categoryTiles(names: string[]) {
     return names.map((name) => {
@@ -81,14 +98,22 @@ export default function MobileHome({ query, offers, search, onSearchChange, copy
 
       <section aria-labelledby="mobile-categories-title">
         <h2 id="mobile-categories-title">{categoryTitle}</h2>
-        <div className="mobile-category-grid">
-          {categoryTiles(categories)}
-          <Link href="/special-offers">
-            <span><TicketPercent size={23} /></span><span>{txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}</span>
-          </Link>
-          {serviceCategories.map(({ id, name, icon: Icon, href }) => <Link key={id} href={href}>
-            <span><Icon size={23} /></span><span>{phrase(lang, name)}</span>
-          </Link>)}
+        <div className="mobile-category-strip">
+          <div id="mobile-category-list" ref={categoryScroller} className="mobile-category-grid" onScroll={updateCategoryScroll}>
+            {categoryTiles(categories)}
+            <Link href="/special-offers">
+              <span><TicketPercent size={23} /></span><span>{txt(lang, "Maxsus takliflar", "Спецпредложения", "Special offers")}</span>
+            </Link>
+            {serviceCategories.map(({ id, name, icon: Icon, href }) => <Link key={id} href={href}>
+              <span><Icon size={23} /></span><span>{phrase(lang, name)}</span>
+            </Link>)}
+          </div>
+          <button type="button" className="mobile-category-arrow mobile-category-arrow-left" aria-label={previousCategoryLabel} aria-controls="mobile-category-list" disabled={!categoryScroll.left} onClick={() => scrollCategories(-1)}>
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
+          <button type="button" className="mobile-category-arrow mobile-category-arrow-right" aria-label={nextCategoryLabel} aria-controls="mobile-category-list" disabled={!categoryScroll.right} onClick={() => scrollCategories(1)}>
+            <ChevronRight size={19} aria-hidden="true" />
+          </button>
         </div>
       </section>
 
