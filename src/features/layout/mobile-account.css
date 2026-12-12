@@ -36,6 +36,16 @@
   .mobile-profile-guest h1 { font: 500 30px/1.2 var(--font-heading); }
   .mobile-profile-guest p { color: var(--muted); font-size: 14px; }
   .mobile-profile-tools { display: flex; justify-content: center; gap: 6px; }
+  .mobile-profile-tools .icon-toggle {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: var(--button-bottom);
+    color: var(--on-button);
+    box-shadow: var(--button-shadow);
+  }
+  .mobile-profile-tools .icon-toggle:hover,
+  .mobile-profile-tools .icon-toggle[aria-expanded="true"] { background: var(--button-hover); color: var(--on-button); }
   :root .mobile-profile-tools [role="listbox"] { right: auto; left: 50%; transform: translateX(-50%); }
   :root .customer-page [role="switch"] { min-height: 44px; }
 
@@ -52,18 +62,19 @@
     grid-template-columns: auto minmax(0,1fr) auto;
     grid-template-areas: "icon . count" "label label label";
     align-content: center;
-    gap: 4px 6px;
+    gap: 6px 8px;
     min-width: 0;
-    padding: 6px 8px;
-    font-size: 13px;
-    line-height: 1.25;
+    min-height: 70px;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.3;
     text-align: start;
   }
-  :root .cp-bookings .cp-booking-filters > button[data-filter="all"] { grid-column: 1 / -1; grid-template-areas: "icon label count"; }
-  :root .cp-bookings .cp-booking-filters > button > svg { grid-area: icon; }
+  :root .cp-bookings .cp-booking-filters > button[data-filter="all"] { grid-column: 1 / -1; grid-template-areas: "icon label count"; min-height: 48px; }
+  :root .cp-bookings .cp-booking-filters > button > svg { grid-area: icon; width: 20px; height: 20px; }
   .cp-booking-filter-copy { display: contents; }
   .cp-booking-filter-label { grid-area: label; }
-  .cp-booking-filter-count { grid-area: count; font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
+  .cp-booking-filter-count { grid-area: count; font-size: 13px; font-variant-numeric: tabular-nums; text-align: end; }
 
   :root .customer-page.cp-bookings .cp-booking-card { grid-template-columns: minmax(70px,26%) minmax(0,1fr); min-height: 0; gap: 8px; padding: 9px; }
   :root .customer-page.cp-bookings .cp-booking-card > div:first-child { height: auto; min-height: 108px; }
@@ -149,6 +160,23 @@
     overflow-y: auto; overscroll-behavior: contain; border-radius: 22px 22px 14px 14px;
   }
   :root .customer-page .cp-dialog:has(#support-chat-title) { overflow: hidden; height: min(630px,82dvh); }
+  :root .customer-page .support-chat-keyboard-hint { display: none; }
+  :root .customer-page .cp-backdrop:has(#support-chat-message:focus) .support-chat-quick-questions { display: none; }
+  :root .customer-page .cp-backdrop:has(#support-chat-title) {
+    top: var(--support-chat-viewport-top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: var(--support-chat-viewport-height, 100dvh);
+    min-height: 0;
+    align-items: flex-end;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
+  }
+  :root .customer-page .cp-dialog:has(#support-chat-title) {
+    height: min(630px, calc(var(--support-chat-viewport-height, 100dvh) - max(8px, env(safe-area-inset-top)) - 8px));
+    max-height: 100%;
+  }
   :root .customer-page .cp-dialog :is(#booking-detail-title,#payment-dialog-title) { font-size: 23px; line-height: 1.2; }
   :root .customer-page .cp-dialog #booking-detail-title { right: 16px; }
 

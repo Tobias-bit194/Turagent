@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import MobileSheet from "@/features/layout/MobileSheet";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { useCompactLayout } from "@/features/layout/useCompactLayout";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
 import { useTours } from "@/context/CatalogContext";
@@ -52,9 +53,11 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
   const [priceLimit, setMaxPrice] = useState<number | null>(null);
   const countries = [...new Set(tours.map((tour) => tour.country))];
   const categories = [...new Set(tours.map((tour) => tour.category).filter(Boolean))];
-  const priceCeiling = Math.max(1, ...tours.map((tour) => tour.price));
+  const priceCeiling = tours.reduce((highest, tour) => Math.max(highest, tour.price), 0);
   const maxPrice = priceLimit ?? priceCeiling;
-  const priceChoices = [...new Set([1, .75, .5, .25].map((ratio) => Math.round(priceCeiling * ratio)))];
+  const priceChoices = priceCeiling > 0
+    ? [...new Set([1, .75, .5, .25].map((ratio) => Math.round(priceCeiling * ratio)))]
+    : [];
   const [sortOrder, setSortOrder] = useState<SortOrder>("default");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [pageSize, setPageSize] = useState(8);
@@ -168,6 +171,7 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
         type="range"
         min="0"
         max={priceCeiling}
+        disabled={!tours.length}
         step="1"
         value={filterPrice}
         style={{ "--price-progress": `${(filterPrice / priceCeiling) * 100}%` } as CSSProperties}
@@ -178,7 +182,7 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
           }}
         className="catalog-range"
       />
-      <p className="text-center text-sm text-[var(--secondary)]">$0 – ${filterPrice.toLocaleString("en-US")}</p>
+      <p className="text-center text-sm text-[var(--secondary)]">{tours.length ? `$0 – $${filterPrice.toLocaleString("en-US")}` : loading ? txt(lang, "Yo‘nalishlar yuklanmoqda…", "Загружаем направления…", "Loading destinations…") : txt(lang, "Narx ma’lumoti yo‘q", "Нет данных о ценах", "No price data")}</p>
     </div>
   </>;
 
@@ -196,7 +200,7 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
           <div className="catalog-hero-count">
             <MapPin size={26} />
             <div>
-              <p>{txt(lang, `${tours.length} ta yo‘nalish`, `Направлений: ${tours.length}`, `${tours.length} destinations`)}</p>
+              <p>{loading ? txt(lang, "Yo‘nalishlar yuklanmoqda…", "Загружаем направления…", "Loading destinations…") : catalogError ? txt(lang, "Yo‘nalishlar mavjud emas", "Направления недоступны", "Destinations unavailable") : txt(lang, `${tours.length} ta yo‘nalish`, `Направлений: ${tours.length}`, `${tours.length} destinations`)}</p>
               <span>{txt(lang, "Sayohatingizni shu yerdan boshlang", "Начните путешествие отсюда", "Start your journey here")}</span>
             </div>
           </div>
@@ -220,23 +224,23 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
           </div>
           <label className="catalog-search-field">
             {txt(lang, "Manzil", "Место", "Place")}
-            <select
+            <ThemedSelect
               aria-label={txt(lang, "Manzil", "Направление", "Destination")}
               value={selectedCountries.length > 1 ? "__multiple" : selectedCountries[0] ?? ""}
-              onChange={(event) => { setSelectedCountries(event.target.value ? [event.target.value] : []); setPage(1); }}
+              onValueChange={(country) => { setSelectedCountries(country ? [country] : []); setPage(1); }}
               className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
             >
               <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
               {selectedCountries.length > 1 && <option value="__multiple" disabled>{txt(lang, "Bir nechta tanlangan", "Выбрано несколько", "Multiple selected")}</option>}
               {countries.map((country) => <option key={country} value={country}>{phrase(lang, country)}</option>)}
-            </select>
+            </ThemedSelect>
           </label>
           <label className="catalog-search-field">
             {txt(lang, "Tur turi", "Тип тура", "Tour type")}
-            <select
+            <ThemedSelect
               aria-label={txt(lang, "Tur turi", "Тип тура", "Tour type")}
               value={selectedCategories.length > 1 ? "__multiple" : selectedCategories[0] ?? ""}
-              onChange={(event) => { setSelectedCategories(event.target.value ? [event.target.value] : []); setPage(1); }}
+              onValueChange={(category) => { setSelectedCategories(category ? [category] : []); setPage(1); }}
               className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
             >
               <option value="">{txt(lang, "Barchasi", "Все", "All")}</option>
@@ -245,19 +249,21 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
                 <option value={selectedCategories[0]}>{phrase(lang, selectedCategories[0])} ({txt(lang, "mavjud emas", "недоступно", "unavailable")})</option>
               )}
               {categories.map((category) => <option key={category} value={category}>{phrase(lang, category)}</option>)}
-            </select>
+            </ThemedSelect>
           </label>
           <label className="catalog-search-field">
             {txt(lang, "Narx oralig‘i", "Диапазон цен", "Price range")}
-            <select
+            <ThemedSelect
               aria-label={txt(lang, "Narx oralig‘i", "Диапазон цен", "Price range")}
               value={maxPrice}
-              onChange={(event) => { setMaxPrice(Number(event.target.value)); setPage(1); }}
+              onValueChange={(price) => { setMaxPrice(Number(price)); setPage(1); }}
+              placeholder={loading ? txt(lang, "Yuklanmoqda…", "Загрузка…", "Loading…") : txt(lang, "Mavjud emas", "Нет данных", "Unavailable")}
+              disabled={!tours.length}
               className="mt-1 w-full bg-transparent text-sm font-normal text-[var(--secondary)] outline-none"
             >
               {!priceChoices.includes(maxPrice) && <option value={maxPrice}>$0 – ${maxPrice.toLocaleString("en-US")}</option>}
               {priceChoices.map((price) => <option key={price} value={price}>$0 – ${price.toLocaleString("en-US")}</option>)}
-            </select>
+            </ThemedSelect>
           </label>
           <button type="submit" className="catalog-submit" aria-label={txt(lang, "Qidirish", "Искать", "Search")}>
             <Search size={19} /> <span>{txt(lang, "Qidirish", "Искать", "Search")}</span>
@@ -287,7 +293,7 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
           <div className="catalog-results">
 
             <div className="catalog-results-heading">
-              <h2 className="catalog-results-count text-[21px] font-semibold">{txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
+              <h2 className="catalog-results-count text-[21px] font-semibold">{loading ? txt(lang, "Yo‘nalishlar yuklanmoqda…", "Загружаем направления…", "Loading destinations…") : catalogError ? txt(lang, "Yo‘nalishlar mavjud emas", "Направления недоступны", "Destinations unavailable") : txt(lang, `${sortedTours.length} ta yo‘nalish topildi`, `Найдено направлений: ${sortedTours.length}`, `${sortedTours.length} destinations found`)}</h2>
               <div className="catalog-results-controls">
                 <button type="button" className="catalog-filter-toggle" aria-haspopup="dialog"
                   onClick={() => setFilterDraft({ countries: selectedCountries, categories: selectedCategories, price: priceLimit })}>
@@ -295,16 +301,16 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
                 </button>
                 <label className="catalog-sort">
                   {txt(lang, "Saralash:", "Сортировка:", "Sort:")}
-                  <select
+                  <ThemedSelect
                     value={sortOrder}
-                    onChange={(event) => { setSortOrder(event.target.value as SortOrder); setPage(1); }}
+                    onValueChange={(order) => { setSortOrder(order as SortOrder); setPage(1); }}
                     className="catalog-select"
                   >
                     <option value="default">{txt(lang, "Odatiy tartib", "Обычный порядок", "Default order")}</option>
                     <option value="price-asc">{txt(lang, "Narx: arzonidan", "Цена: по возрастанию", "Price: low to high")}</option>
                     <option value="price-desc">{txt(lang, "Narx: qimmatidan", "Цена: по убыванию", "Price: high to low")}</option>
                     <option value="name">{txt(lang, "Nom: alifbo bo‘yicha", "Название: по алфавиту", "Name: A to Z")}</option>
-                  </select>
+                  </ThemedSelect>
                 </label>
                 <div className="catalog-view-switch" aria-label={txt(lang, "Ko‘rinish turi", "Вид отображения", "Display mode")}>
                   <button
@@ -355,10 +361,10 @@ export default function DestinationsCatalog({ initialQuery, initialCategory, cop
               </button>
               <label className="catalog-page-size">
                 {txt(lang, "Sahifada:", "На странице:", "Per page:")}
-                <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="catalog-select">
+                <ThemedSelect value={pageSize} onValueChange={(size) => { setPageSize(Number(size)); setPage(1); }} className="catalog-select" aria-label={txt(lang, "Sahifadagi yo‘nalishlar", "Направлений на странице", "Destinations per page")}>
                   <option value={8}>{txt(lang, "8 ta", "8", "8")}</option>
                   <option value={4}>{txt(lang, "4 ta", "4", "4")}</option>
-                </select>
+                </ThemedSelect>
               </label>
             </div>
           </div>

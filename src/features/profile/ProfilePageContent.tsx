@@ -23,6 +23,7 @@ import { useBackendResource } from "@/context/useBackendResource";
 import { api } from "@/services/api/backend";
 import type { CustomerReview } from "@/types/review";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { useTours } from "@/context/CatalogContext";
 import LanguageToggle from "@/features/header/LanguageToggle";
 import ThemeToggle from "@/features/header/ThemeToggle";
@@ -302,10 +303,10 @@ export default function ProfilePageContent() {
             <form onSubmit={submitReview} noValidate className="mt-4 grid gap-3">
               <div>
                 <label htmlFor="review-tour" className="mb-1.5 block text-[16px] font-medium">{txt(lang, "Yo‘nalish", "Направление", "Destination")}</label>
-                <select id="review-tour" value={reviewTour} onChange={(event) => { setReviewTour(event.target.value); setReviewError(""); setReviewSaved(false); }} className="cp-input h-11 w-full rounded-md border border-[var(--line)] bg-[var(--input)] px-3 text-[17px] text-[var(--foreground)] outline-none focus:border-[var(--line-gold)]">
+                <ThemedSelect id="review-tour" value={reviewTour} onValueChange={(tourSlug) => { setReviewTour(tourSlug); setReviewError(""); setReviewSaved(false); }} aria-label={txt(lang, "Yo‘nalish", "Направление", "Destination")} className="cp-input h-11 w-full rounded-md border border-[var(--line)] bg-[var(--input)] px-3 text-[17px] text-[var(--foreground)] outline-none focus:border-[var(--line-gold)]">
                   <option value="">{txt(lang, "Yo‘nalishni tanlang", "Выберите направление", "Choose a destination")}</option>
                   {tours.map((tour) => <option key={tour.slug} value={tour.slug}>{tour.name}, {tour.country}</option>)}
-                </select>
+                </ThemedSelect>
               </div>
               <div>
                 <p id="review-rating-label" className="mb-1.5 text-[16px] font-medium">{txt(lang, "Baho", "Оценка", "Rating")}</p>

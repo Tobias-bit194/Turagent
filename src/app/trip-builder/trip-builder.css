@@ -31,9 +31,9 @@
 .trip-builder-page .tb-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; padding: 20px; background: var(--surface); border-radius: 20px; box-shadow: var(--card-shadow); }
 .trip-builder-page .tb-fields > :is(label,div) { display: block; min-width: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .trip-builder-page .tb-fields > :is(label,div) > svg { display: inline-block; margin: 0 8px 2px 0; color: var(--accent); vertical-align: middle; }
-.trip-builder-page :is(.tb-fields,.tb-estimate) :is(input,select) { display: block; width: 100%; min-height: 46px; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--input); color: var(--foreground); font-size: 15px; line-height: 1.5; color-scheme: inherit; }
+.trip-builder-page :is(.tb-fields,.tb-estimate) :is(input,.cp-select-trigger) { display: block; width: 100%; min-height: 46px; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--input); color: var(--foreground); font-size: 15px; line-height: 1.5; color-scheme: inherit; }
+.trip-builder-page :is(.tb-fields,.tb-estimate) .cp-select-trigger { display: flex; }
 .trip-builder-page :is(input,select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.trip-builder-page select option { background: var(--surface-raised); color: var(--foreground); }
 .trip-builder-page .tb-travelers { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; margin-top: 8px; padding: 6px; border-radius: 12px; background: var(--input); color: var(--foreground); }
 .trip-builder-page .tb-travelers button { height: 34px; width: 38px; border: 0; border-radius: 9px; background: var(--surface-raised); color: var(--accent); box-shadow: var(--control-shadow); font-size: 20px; transition: background-color 200ms ease; }
 .trip-builder-page .tb-travelers button:hover:not(:disabled) { background: var(--selected); }

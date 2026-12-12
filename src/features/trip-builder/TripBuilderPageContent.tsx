@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import MobileSheet from "@/features/layout/MobileSheet";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { useCompactLayout } from "@/features/layout/useCompactLayout";
 import { tourImage } from "@/features/layout/travelPresentation";
 import { MobileTripCost, MobileTripProgress } from "./MobileTripControls";
@@ -348,9 +349,9 @@ export default function TripBuilderPageContent({ initialTrip, backendEnabled }: 
                 <div className="tb-fields">
                   <label className="text-[14px] text-[var(--muted)]">
                     <MapPin size={16} />{txt(lang, "Jo‘nash shahri", "Город вылета", "Departure city")}
-                    <select value={departureId} onChange={(event) => { setDepartureId(event.target.value); setFlightId(null); }} className="mt-1 h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[16px] text-[var(--foreground)]">
+                    <ThemedSelect value={departureId} onValueChange={(cityId) => { setDepartureId(cityId); setFlightId(null); }} className="mt-1 h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[16px] text-[var(--foreground)]">
                       {departureCities.map((city) => <option key={city.id} value={city.id}>{phrase(lang, city.name)}</option>)}
-                    </select>
+                    </ThemedSelect>
                   </label>
                   <label className="text-[14px] text-[var(--muted)]">
                     <CalendarDays size={16} />{txt(lang, "Jo‘nash sanasi", "Дата вылета", "Departure date")}

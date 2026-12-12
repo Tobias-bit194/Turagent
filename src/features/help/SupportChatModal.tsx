@@ -48,8 +48,21 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const returnFocus = returnFocusRef.current;
+    const backdrop = dialogRef.current?.parentElement;
+    const viewport = window.visualViewport;
     document.body.style.overflow = "hidden";
     composerRef.current?.focus();
+
+    function updateVisualViewport() {
+      if (!backdrop) return;
+      backdrop.style.setProperty("--support-chat-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
+      backdrop.style.setProperty("--support-chat-viewport-top", `${viewport?.offsetTop ?? 0}px`);
+    }
+
+    updateVisualViewport();
+    viewport?.addEventListener("resize", updateVisualViewport);
+    viewport?.addEventListener("scroll", updateVisualViewport);
+    window.addEventListener("resize", updateVisualViewport);
 
     function handleKeyDown(event: globalThis.KeyboardEvent) {
       if (event.key === "Escape") {
@@ -77,6 +90,9 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      viewport?.removeEventListener("resize", updateVisualViewport);
+      viewport?.removeEventListener("scroll", updateVisualViewport);
+      window.removeEventListener("resize", updateVisualViewport);
       document.body.style.overflow = previousOverflow;
       returnFocus?.focus();
     };
@@ -145,7 +161,7 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
           {answer && <p className="rounded-xl border border-[var(--line)] p-3">{answer}</p>}
         </div>
 
-        <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
+        <div className="support-chat-quick-questions shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-raised)] px-5 py-3">
           <p className="mb-2 flex items-center gap-1.5 text-[13px] text-[var(--muted)]"><BookOpenText size={14} className="text-[var(--accent)]" />{customerText(lang, "Tezkor savollar")}</p>
           <div className="flex gap-2">{quickQuestions.map((question) => <button key={customerText(lang, question.label)} type="button" onClick={() => { const item = faq.data?.find(({ id }) => id === question.faqId); setAnswer(item ? localizeFaq(item, lang).answer : ""); }} className="cp-action rounded-full border border-[var(--line-gold)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--accent)] transition-colors hover:bg-[var(--selected)]">{customerText(lang, question.label)}</button>)}</div>
         </div>
@@ -154,7 +170,7 @@ export default function SupportChatModal({ setOpen, returnFocusRef }: Props) {
           <label htmlFor="support-chat-message" className="sr-only">{customerText(lang, "Xabaringiz")}</label>
           <div className="flex items-end gap-2"><textarea ref={composerRef} id="support-chat-message" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder={customerText(lang, "Xabaringizni yozing...")} rows={2} className="cp-input max-h-24 min-h-[54px] min-w-0 flex-1 resize-none rounded-xl border border-[var(--line)] bg-[var(--input)] px-3 py-2.5 text-[15px] outline-none placeholder:text-[var(--muted)] focus:border-[var(--line-gold)]" /><button type="submit" disabled={busy || !draft.trim()} aria-label={customerText(lang, "Xabarni yuborish")} className="cp-action gold-button flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-black disabled:opacity-40"><Send size={19} /></button></div>
           {error && <p role="alert" className="mt-1 text-sm">{error} {!profile && <Link href="/login">{txt(lang, "Kirish", "Войти", "Sign in")}</Link>}</p>}
-          <p className="mt-1.5 text-[12px] text-[var(--muted)]">{customerText(lang, "Enter — yuborish · Shift + Enter — yangi qator")}</p>
+          <p className="support-chat-keyboard-hint mt-1.5 text-[12px] text-[var(--muted)]">{customerText(lang, "Enter — yuborish · Shift + Enter — yangi qator")}</p>
         </form>
       </div>
     </div>

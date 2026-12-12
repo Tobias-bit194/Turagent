@@ -24,11 +24,11 @@
 .editorial-home .editorial-search-field > svg { flex-shrink: 0; }
 .editorial-home .editorial-search-field > div { min-width: 0; flex: 1; }
 .editorial-home .editorial-search-field p { font-size: 14px; line-height: 1.4; margin-bottom: 5px; }
-.editorial-home .editorial-search-field :is(select,input) { display: block; max-width: 100%; width: 100%; min-height: 24px; font-size: 14px; line-height: 1.5; color: var(--muted); border: 0; background: transparent; color-scheme: inherit; accent-color: var(--accent); }
+.editorial-home .editorial-search-field :is(select,input) { display: block; max-width: 100%; width: 100%; min-height: 24px; font-size: 14px; line-height: 1.5; color: var(--muted); border: 0; outline: none; box-shadow: none; background: transparent; color-scheme: inherit; accent-color: var(--accent); }
 .editorial-home .editorial-search-field select option { background: var(--surface-raised); color: var(--foreground); }
 .editorial-home .editorial-search-field input::-webkit-calendar-picker-indicator { opacity: .85; cursor: pointer; }
 .editorial-home .editorial-search-field:focus-within { background: var(--surface-highlight); outline: 2px solid var(--accent); outline-offset: 2px; }
-.editorial-home .editorial-search-field :is(select,input):focus-visible { outline-offset: 1px; }
+.editorial-home .editorial-search-field :is(select,input):focus-visible { outline: none; box-shadow: none; }
 .editorial-home .editorial-search-submit { min-height: 64px; font-size: 16px; border-radius: 16px; }
 .editorial-home :is(.editorial-categories,.editorial-destinations,.editorial-trip-promo,.editorial-offers,.editorial-closing) { width: var(--editorial-width); margin-inline: auto; }
 .editorial-home .editorial-categories { padding: 32px 0 56px; }

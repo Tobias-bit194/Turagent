@@ -6,6 +6,7 @@ import { useLang } from "@/context/LanguageContext";
 import { useTours } from "@/context/CatalogContext";
 import { localizeTour, phrase } from "@/i18n/content";
 import MobileSheet from "@/features/layout/MobileSheet";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { peopleCount, txt } from "@/i18n/text";
 import {
   MapPin,
@@ -46,6 +47,18 @@ export default function SearchBar({ mobile = false, value, onChange }: {
   }
 
   const searchLabel = txt(lang, "Tur qidirish", "Поиск тура", "Search tours");
+  const destinationOptions = mobile
+    ? tours.map((tour) => ({ value: tour.name, label: localizeTour(tour, lang).name }))
+    : [
+        { value: "Dubai", label: "Dubai" },
+        { value: "Istanbul", label: "Istanbul" },
+        { value: "Bali", label: "Bali" },
+        { value: "Santorini", label: "Santorini" },
+        { value: "Bangkok", label: "Bangkok" },
+        { value: "Maldiv", label: phrase(lang, "Maldiv orollari") },
+        { value: "Parij", label: phrase(lang, "Parij") },
+        { value: "Tokio", label: phrase(lang, "Tokio") },
+      ];
   const fields = (
       <form className="editorial-search-row" onSubmit={(event) => { event.preventDefault(); handleSearch(); }}>
         <div className="editorial-search-field">
@@ -54,24 +67,15 @@ export default function SearchBar({ mobile = false, value, onChange }: {
           <div className="flex-1">
             <p className="text-[13px] font-bold">{txt(lang, "Qayerga?", "Куда?", "Where?")}</p>
 
-            <select
+            <ThemedSelect
               aria-label={txt(lang, "Qayerga?", "Куда?", "Where?")}
               value={destination}
-              onChange={(event) => onChange({ ...value, destination: event.target.value })}
+              placeholder={txt(lang, "Yo‘nalishni tanlang", "Выберите направление", "Choose a destination")}
+              onValueChange={(nextDestination) => onChange({ ...value, destination: nextDestination })}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
-              <option value="">{txt(lang, "Yo‘nalishni tanlang", "Выберите направление", "Choose a destination")}</option>
-              {mobile ? tours.map((tour) => <option key={tour.slug} value={tour.name}>{localizeTour(tour, lang).name}</option>) : <>
-              <option value="Dubai">Dubai</option>
-              <option value="Istanbul">Istanbul</option>
-              <option value="Bali">Bali</option>
-              <option value="Santorini">Santorini</option>
-              <option value="Bangkok">Bangkok</option>
-              <option value="Maldiv">{phrase(lang, "Maldiv orollari")}</option>
-              <option value="Parij">{phrase(lang, "Parij")}</option>
-              <option value="Tokio">{phrase(lang, "Tokio")}</option>
-              </>}
-            </select>
+              {destinationOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </ThemedSelect>
           </div>
         </div>
 
@@ -97,10 +101,10 @@ export default function SearchBar({ mobile = false, value, onChange }: {
           <div className="flex-1">
             <p className="text-[13px] font-bold">{txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}</p>
 
-            <select
+            <ThemedSelect
               aria-label={txt(lang, "Necha kishi?", "Сколько человек?", "How many?")}
               value={people}
-              onChange={(event) => onChange({ ...value, people: event.target.value })}
+              onValueChange={(nextPeople) => onChange({ ...value, people: nextPeople })}
               className="w-full bg-transparent text-[13px] text-[var(--muted)] outline-none"
             >
               <option value="1">{peopleCount(lang, 1)}</option>
@@ -108,7 +112,7 @@ export default function SearchBar({ mobile = false, value, onChange }: {
               <option value="3">{peopleCount(lang, 3)}</option>
               <option value="4">{peopleCount(lang, 4)}</option>
               <option value="5">{peopleCount(lang, 5)}</option>
-            </select>
+            </ThemedSelect>
           </div>
         </div>
 

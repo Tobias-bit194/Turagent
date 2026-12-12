@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import CatalogStatus from "@/features/catalog/CatalogStatus";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { useOfferTours } from "./useOfferTours";
 import type { Tour } from "@/types/tour";
 import FavoriteButton from "@/features/favorites/FavoriteButton";
@@ -122,12 +123,12 @@ export default function OffersCatalog({ copy }: { copy: PageCopy }) {
           </div>
           <label className="offers-sort">
             <span>{txt(lang, "Saralash", "Сортировка", "Sort")}</span>
-            <select value={sortOrder} onChange={(event) => { setSortOrder(event.target.value as SortOrder); setCardPage(0); }}>
+            <ThemedSelect value={sortOrder} onValueChange={(order) => { setSortOrder(order as SortOrder); setCardPage(0); }} aria-label={txt(lang, "Saralash", "Сортировка", "Sort")} className="offers-sort-select">
               <option value="featured">{txt(lang, "Tavsiya etilgan tartib", "Рекомендуемый порядок", "Featured order")}</option>
               <option value="price-asc">{txt(lang, "Narx: arzon → qimmat", "Цена: дешевле → дороже", "Price: low → high")}</option>
               <option value="price-desc">{txt(lang, "Narx: qimmat → arzon", "Цена: дороже → дешевле", "Price: high → low")}</option>
               <option value="name">{txt(lang, "Nom: alifbo bo‘yicha", "Название: по алфавиту", "Name: A to Z")}</option>
-            </select>
+            </ThemedSelect>
           </label>
         </div>
 

@@ -14,6 +14,7 @@ import { phrase } from "@/i18n/content";
 import { txt } from "@/i18n/text";
 import type { Tour } from "@/types/tour";
 import CatalogTourCard from "@/features/destinations/CatalogTourCard";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 
 type Filter = "Barchasi" | "Dam olish" | "Shahar sayohati" | "Madaniy sayohat";
 type SortOrder = "newest" | "price-asc" | "price-desc" | "name";
@@ -71,13 +72,13 @@ export default function FavoritesPageContent() {
           </div>
           <label className="shrink-0">
             <span className="sr-only">{txt(lang, "Sevimlilarni saralash", "Сортировка избранного", "Sort favorites")}</span>
-            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+            <ThemedSelect value={sortOrder} onValueChange={(order) => setSortOrder(order as SortOrder)} aria-label={txt(lang, "Sevimlilarni saralash", "Сортировка избранного", "Sort favorites")}
               className="cp-input h-[49px] rounded-lg border border-[var(--line-gold)] bg-[var(--surface)] px-4 text-[14px] text-[var(--foreground)]">
               <option value="newest">{txt(lang, "Yangi qo‘shilgan", "Недавно добавленные", "Recently added")}</option>
               <option value="price-asc">{txt(lang, "Narx: arzonidan", "Цена: сначала дешевле", "Price: low to high")}</option>
               <option value="price-desc">{txt(lang, "Narx: qimmatidan", "Цена: сначала дороже", "Price: high to low")}</option>
               <option value="name">{txt(lang, "Nom: alifbo bo‘yicha", "Название: по алфавиту", "Name: A to Z")}</option>
-            </select>
+            </ThemedSelect>
           </label>
         </div>
 

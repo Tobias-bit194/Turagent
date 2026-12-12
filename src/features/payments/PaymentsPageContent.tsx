@@ -7,7 +7,7 @@ import { tourImage } from "@/features/layout/travelPresentation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronDown, Clock3,
+  ArrowRight, Bell, CalendarDays, CheckCircle2, Clock3,
   CreditCard, Gift, Heart, Plane, SearchX, Settings, ShieldCheck,
   UserRound, X, XCircle,
 } from "lucide-react";
@@ -15,6 +15,7 @@ import { useAccountBookings } from "@/features/bookings/useAccountBookings";
 import { useDemoAuth } from "@/context/DemoAuthContext";
 import { useBackendResource } from "@/context/useBackendResource";
 import CatalogStatus from "@/features/catalog/CatalogStatus";
+import ThemedSelect from "@/features/layout/ThemedSelect";
 import { useTours } from "@/context/CatalogContext";
 import { useLang } from "@/context/LanguageContext";
 import { localizeTour } from "@/i18n/content";
@@ -121,13 +122,12 @@ export default function PaymentsPageContent() {
             <label className="cp-inset relative flex h-[50px] w-[198px] shrink-0 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--input)] px-3">
               <CalendarDays size={20} className="shrink-0" />
               <span className="pointer-events-none absolute left-[43px] top-[5px] text-[12px] text-[var(--muted)]">{txt(lang, "Sana oralig‘i", "Период", "Date range")}</span>
-              <select aria-label={txt(lang, "Sana oralig‘i", "Период", "Date range")} value={period} onChange={(event) => setPeriod(event.target.value as DateFilter)} className="cp-input h-full w-full appearance-none bg-transparent pl-0 pt-3 text-[14px] outline-none">
+              <ThemedSelect aria-label={txt(lang, "Sana oralig‘i", "Период", "Date range")} value={period} onValueChange={(nextPeriod) => setPeriod(nextPeriod as DateFilter)} className="cp-input h-full w-full appearance-none bg-transparent pl-0 pt-3 text-[14px] outline-none">
                 <option value="all">{txt(lang, "Barchasi", "Все", "All")}</option>
                 <option value="last30">{txt(lang, "So‘nggi 30 kun", "Последние 30 дней", "Last 30 days")}</option>
                 <option value="2026">{txt(lang, "2026-yil", "2026 год", "Year 2026")}</option>
                 <option value="2025">{txt(lang, "2025-yil", "2025 год", "Year 2025")}</option>
-              </select>
-              <ChevronDown size={15} className="pointer-events-none shrink-0" />
+              </ThemedSelect>
             </label>
           </div>
 
