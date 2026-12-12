@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import MobileSheet from "@/features/layout/MobileSheet";
 import ThemedSelect from "@/features/layout/ThemedSelect";
+import TravelDatePicker from "@/features/search/TravelDatePicker";
 import { useCompactLayout } from "@/features/layout/useCompactLayout";
 import { tourImage } from "@/features/layout/travelPresentation";
 import { MobileTripCost, MobileTripProgress } from "./MobileTripControls";
@@ -355,11 +356,11 @@ export default function TripBuilderPageContent({ initialTrip, backendEnabled }: 
                   </label>
                   <label className="text-[14px] text-[var(--muted)]">
                     <CalendarDays size={16} />{txt(lang, "Jo‘nash sanasi", "Дата вылета", "Departure date")}
-                    <input type="date" value={departDate} min={today} onChange={(event) => changeDepart(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[16px] text-[var(--foreground)]" />
+                    <TravelDatePicker value={departDate} minValue={today} lang={lang} onChange={changeDepart} />
                   </label>
                   <label className="text-[14px] text-[var(--muted)]">
                     <CalendarDays size={16} />{txt(lang, "Qaytish sanasi", "Дата возвращения", "Return date")}
-                    <input type="date" value={returnDate} min={departDate || undefined} onChange={(event) => { setReturnDate(event.target.value); setError(null); }} className="mt-1 h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--input)] px-3 text-[16px] text-[var(--foreground)]" />
+                    <TravelDatePicker value={returnDate} minValue={departDate || today} lang={lang} onChange={(nextDate) => { setReturnDate(nextDate); setError(null); }} />
                   </label>
                   <div className="text-[14px] text-[var(--muted)]">
                     <Users size={16} />{txt(lang, "Sayohatchilar", "Путешественники", "Travelers")}

@@ -7,6 +7,7 @@ import { useTours } from "@/context/CatalogContext";
 import { localizeTour, phrase } from "@/i18n/content";
 import MobileSheet from "@/features/layout/MobileSheet";
 import ThemedSelect from "@/features/layout/ThemedSelect";
+import TravelDatePicker from "@/features/search/TravelDatePicker";
 import { peopleCount, txt } from "@/i18n/text";
 import {
   MapPin,
@@ -82,16 +83,10 @@ export default function SearchBar({ mobile = false, value, onChange }: {
         <div className="editorial-search-field">
           <CalendarDays className="text-[var(--accent)]" size={22} />
 
-          <div>
+          <div className="flex-1 min-w-0">
             <p className="text-[13px] font-bold">{txt(lang, "Qachon?", "Когда?", "When?")}</p>
 
-            <input
-              type="date"
-              aria-label={txt(lang, "Qachon?", "Когда?", "When?")}
-              value={date}
-              onChange={(event) => onChange({ ...value, date: event.target.value })}
-              className="w-[150px] bg-transparent text-[13px] text-[var(--muted)] outline-none"
-            />
+            <TravelDatePicker value={date} lang={lang} onChange={(nextDate) => onChange({ ...value, date: nextDate })} />
           </div>
         </div>
 
